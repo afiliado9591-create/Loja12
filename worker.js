@@ -1,40 +1,30 @@
-// ChatShop igual a Dridalia - Worker
-// Mantem seus bindings DB e R2. Nao troque os nomes.
+// ChatShop - Worker - sem nome Dridalia no codigo da plataforma
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
     const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-
-    // UPLOAD DE IMAGEM -> R2
     if (path === "/api/upload" && request.method === "POST") {
       try {
         const fd = await request.formData();
-        const file = fd.get("file");
-        const loja = fd.get("loja") || "geral";
+        const file = fd.get("file"); const loja = fd.get("loja") || "geral";
         if (!file) return json({ error: "Sem arquivo" }, 400, cors);
         const key = `lojas/${loja}/${Date.now()}-${file.name}`;
         if (env.R2) await env.R2.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
-        return json({ ok: true, key, url: "/r2/" + key }, 200, cors);
+        return json({ ok: true, key }, 200, cors);
       } catch (e) { return json({ error: e.message }, 500, cors); }
     }
-
     if (path === "/api/criar-loja" && request.method === "POST") {
       try {
         const b = await request.json();
-        const name = (b.storeName || "").trim();
-        const ownerName = (b.ownerName || "").trim();
-        const email = (b.email || "").trim().toLowerCase();
-        const password = b.password || "";
-        const whatsapp = (b.whatsapp || "").trim();
+        const name = (b.storeName || "").trim(); const ownerName = (b.ownerName || "").trim(); const email = (b.email || "").trim().toLowerCase(); const password = b.password || ""; const whatsapp = (b.whatsapp || "").trim();
         if (!name || !ownerName || !email || !password) return json({ error: "Preencha nome da loja, seu nome, email e senha." }, 400, cors);
         const slug = slugify(name);
         if (env.DB) {
           const exists = await env.DB.prepare("SELECT id FROM stores WHERE slug = ?").bind(slug).first();
           if (exists) return json({ error: "Esse nome de loja ja existe." }, 400, cors);
-          const userId = crypto.randomUUID(); const storeId = crypto.randomUUID();
-          const passHash = await sha256(password);
+          const userId = crypto.randomUUID(); const storeId = crypto.randomUUID(); const passHash = await sha256(password);
           await env.DB.prepare("INSERT INTO users (id, name, email, password_hash, whatsapp) VALUES (?,?,?,?,?)").bind(userId, ownerName, email, passHash, whatsapp).run();
           await env.DB.prepare("INSERT INTO stores (id, owner_id, slug, name, whatsapp) VALUES (?,?,?,?,?)").bind(storeId, userId, slug, name, whatsapp).run();
           await env.DB.prepare("INSERT INTO store_settings (store_id) VALUES (?)").bind(storeId).run();
@@ -42,7 +32,6 @@ export default {
         return json({ ok: true, slug, storeUrl: "/?loja=" + slug }, 200, cors);
       } catch (e) { return json({ error: e.message }, 500, cors); }
     }
-
     if (path === "/api/produtos") {
       const slug = url.searchParams.get("loja") || "demo";
       if (env.DB) {
