@@ -1,41 +1,18 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
-<head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin - ChatShop</title>
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<header class="topo-loja"><b>ADMIN • CHATSHOP</b><span id="storeLabel">Sua loja</span><a class="btn-minha-loja" id="btnMinhaLojaAdmin" href="#">🏪 Minha Loja</a></header>
-<div class="wrap">
-<div class="card destaque" style="text-align:center"><h2>Sua loja pronta</h2><a class="btn-minha-loja grande" id="btnMinhaLojaGrande" href="#">🏪 Ver Minha Loja Pronta</a><p><small>Link: <span id="linkLoja"></span></small></p></div>
-<div class="card destaque"><h2>Order Bump - editar na primeira página</h2><label>Order Bump ativo?</label><select><option>Ativo</option><option>Desativado</option></select><label>Produto do Order Bump</label><input placeholder="Ex: Brinco de brinde"><label>Preço</label><input placeholder="19,90"><label>Comissão do afiliado (%)</label><input placeholder="10"><button class="btn-comprar" onclick="alert('Order Bump salvo!')">Salvar Order Bump</button></div>
-<div class="card"><p><b>Seu perfil de afiliado está bloqueado: novas vendas não geram comissão.</b></p><div class="grid3"><div class="box"><b>0</b><br><small>Cliques</small></div><div class="box"><b>0</b><br><small>Vendas</small></div><div class="box"><b>R$ 0,00</b><br><small>Ganhos</small></div></div></div>
-<div class="card destaque"><h2>Fotos da loja - UPLOAD AQUI</h2><label>Logo da loja</label><input type="file" accept="image/*"><p><small>ou envie foto do celular (vai para o R2)</small></p><label>Banner / Capa</label><input type="file" accept="image/*"><p><small>ou envie foto do celular (vai para o R2)</small></p></div>
-<div class="card destaque"><h2>Produtos</h2><label>Nome do produto</label><input placeholder="Ex: Conjunto (Martinha)"><label>Preço</label><input placeholder="119,00"><label>Tamanhos</label><input placeholder="P, M, G, GG, G1"><label>Cores</label><input placeholder="Preto, Verde, Vermelho, Rosa, Bege"><label>Fotos do produto - pode escolher várias</label><input type="file" accept="image/*" multiple><button class="btn-comprar" onclick="alert('Produto salvo!')">Salvar produto</button></div>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin - ChatShop</title><link rel="stylesheet" href="styles.css"></head>
+<body style="padding:16px">
+<div style="max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px">
+<div style="background:#fff;border:1px solid #eee;border-radius:16px;padding:18px;text-align:center"><h1 style="margin:0">Admin - ChatShop</h1><p style="font-size:12px;color:#6b7280">Nome da loja e o que o lojista escolher.</p><a id="btnMinha" href="/?loja=minha-loja" class="btn-minha-loja" style="display:inline-block;margin-top:10px">Ver Minha Loja Pronta</a><br><a href="index.html" style="display:inline-block;margin-top:10px;font-size:12px">Voltar para a loja</a></div>
+<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:18px"><b style="font-size:13px">Order Bump - editar na primeira pagina</b><p style="font-size:12px;color:#6b7280">Produto que aparece como oferta no carrinho.</p><label style="font-size:12px;font-weight:700">Produto</label><select id="bumpSel" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:4px 0 10px"></select><label style="font-size:12px;font-weight:700">Preco promocional</label><input id="bumpPreco" type="number" step="0.01" placeholder="Ex: 19,90" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:4px 0 10px"><button onclick="salvarBump()" class="btn-comprar">Salvar Order Bump</button></div>
+<div style="background:#fff;border:1px solid #eee;border-radius:16px;padding:18px"><b style="font-size:13px">Nome da sua loja</b><input id="nomeLoja" placeholder="Ex: Maria Modas" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:8px 0"><button onclick="salvarNome()" class="btn-comprar" style="background:#059669">Salvar nome da loja</button></div>
 </div>
-<script>const slug=new URLSearchParams(location.search).get('loja')||localStorage.getItem('chatshop_minha_loja')||'sua-loja';document.getElementById('storeLabel').textContent='Loja: '+slug;document.getElementById('btnMinhaLojaAdmin').href='/?loja='+slug;document.getElementById('btnMinhaLojaGrande').href='/?loja='+slug;document.getElementById('linkLoja').textContent=location.origin+'/?loja='+slug;</script>
-<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
-</html>
+<script>
+const loja = new URLSearchParams(location.search).get('loja') || localStorage.getItem('chatshop_minha_loja') || 'minha-loja';
+document.getElementById('btnMinha').href='/?loja='+encodeURIComponent(loja);
+document.getElementById('nomeLoja').value=loja;
+async function carregarProdutos(){ try{ const r=await fetch('/api/store?loja='+encodeURIComponent(loja)); const d=await r.json(); const sel=document.getElementById('bumpSel'); sel.innerHTML='<option value="">Escolher...</option>'+(d.produtos||[]).map(p=>`<option value="${p.id}">${p.nome} - R$ ${p.preco}</option>`).join(''); }catch(e){} }
+function salvarNome(){ const n=document.getElementById('nomeLoja').value; if(!n) return alert('Coloque o nome'); localStorage.setItem('chatshop_minha_loja', n); location.href='/?loja='+encodeURIComponent(n); }
+async function salvarBump(){ const id=document.getElementById('bumpSel').value; const preco=Number(document.getElementById('bumpPreco').value||0); if(!id) return alert('Escolha o produto'); await fetch('/api/config?loja='+encodeURIComponent(loja),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bumpProdutoId:Number(id),bumpPreco:preco})}); alert('Order Bump salvo!'); }
+carregarProdutos();
+</script>
+</body></html>
