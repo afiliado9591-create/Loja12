@@ -1,50 +1,39 @@
-body{font-family:system-ui,Arial,sans-serif;margin:0;background:#fff;color:#111}
-.topo-loja{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff;z-index:10;flex-wrap:wrap}
-.menu{font-size:24px;background:none;border:0}
-.logo-loja{display:flex;align-items:center;gap:10px;flex:1}
-.logo-circulo{width:44px;height:44px;border-radius:50%;background:#fff0f0;color:#e11d48;display:flex;align-items:center;justify-content:center;font-size:26px;border:1px solid #fda4af}
-.nome-loja{font-weight:900;font-size:19px;line-height:1.1;display:flex;flex-direction:column}
-.nome-loja small{font-weight:600;color:#333;font-size:14px}
-/* BOTAO MINHA LOJA */
-.btn-minha-loja{background:#0f172a;color:#fff;padding:11px 16px;border-radius:999px;text-decoration:none;font-weight:800;font-size:14px;display:inline-block;white-space:nowrap}
-.btn-minha-loja.grande{padding:15px 26px;font-size:17px}
-.btn-admin-top{background:#f8f8f8;border-radius:999px;padding:8px 14px;text-decoration:none;color:#111;font-weight:700;display:flex;flex-direction:column;align-items:center;font-size:12px}
-.sacola{position:relative;background:#fff0f0;border:0;border-radius:50%;width:44px;height:44px;font-size:20px}
-.badge{position:absolute;top:-4px;right:-4px;background:#e11d48;color:#fff;width:20px;height:20px;border-radius:50%;font-size:12px;display:flex;align-items:center;justify-content:center}
-.toogle-admin{display:flex;gap:8px;padding:10px 14px}
-.toogle-admin button{padding:8px 12px;border-radius:999px;border:1px solid #ddd;background:#fff}
-.hero-chatshop{padding:20px;text-align:center}
-.hero-chatshop input{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin:6px 0;box-sizing:border-box}
-.dica{text-align:center;color:#666;padding:0 16px 12px}
-.lista-produtos{display:flex;flex-direction:column;gap:24px;padding:0 0 30px}
-.card-produto{background:#fff;border-bottom:1px solid #eee}
-.fotos-carrossel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;position:relative}
-.fotos-carrossel img{min-width:100%;width:100%;height:520px;object-fit:cover;display:block;background:#f0f0f0;scroll-snap-align:start;flex-shrink:0}
-.fotos-carrossel::-webkit-scrollbar{height:6px}
-.btn-share{position:absolute;top:12px;left:12px;width:48px;height:48px;border-radius:50%;background:#0f172a;color:#fff;border:2px solid #fff;font-size:20px;z-index:2}
-.btn-ouvir{position:absolute;top:12px;right:12px;background:#e11d48;color:#fff;border:0;padding:10px 16px;border-radius:999px;font-weight:800;z-index:2}
-.dots{display:flex;gap:6px;justify-content:center;margin:8px 0}
-.dot{width:8px;height:8px;border-radius:999px;background:#ddd}
-.dot.ativo{width:22px;background:#e11d48}
-.info{padding:0 16px 16px}
-.info h2{font-size:20px;line-height:1.3;margin:8px 0 14px}
-.linha{display:flex;align-items:center;gap:10px;margin:12px 0}
-.label{width:70px;color:#555;font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{padding:8px 14px;border-radius:999px;border:1px solid #eee;background:#f8f8f8}
-.chip.ativo{background:#e11d48;color:#fff;border-color:#e11d48}
-.preco{font-size:28px;font-weight:900;margin:14px 0}
-.acoes-cliente{display:flex;gap:10px}
-.btn-duvidas{flex:1;background:#fff0f0;color:#be123c;border:0;padding:14px;border-radius:999px;font-weight:800}
-.btn-comprar{flex:1.2;background:#e11d48;color:#fff;border:0;padding:14px;border-radius:999px;font-weight:800;cursor:pointer}
-.barra-admin{display:flex;gap:6px;padding:10px;background:#0f172a;flex-wrap:wrap}
-.barra-admin button{border:0;padding:10px 12px;border-radius:8px;font-weight:800;color:#fff;cursor:pointer;flex:1}
-.b-editar{background:#2563eb}.b-bump{background:#ec4899}.b-chat{background:#059669}.b-promo{background:#f59e0b}.b-excluir{background:#dc2626}
-.card{background:#fff;border:1px solid #eee;border-radius:16px;padding:20px;margin:0 16px 20px}
-.destaque{border:2px solid #111}
-.wrap{max-width:900px;margin:0 auto;padding:16px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.box{border:1px solid #eee;border-radius:12px;padding:12px;text-align:center}
-label{display:block;margin:12px 0 6px;font-weight:700}
-input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;box-sizing:border-box}
-small{color:#666}
+// ChatShop - Worker
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+    const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
+    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+    if (path === "/api/upload" && request.method === "POST") {
+      try {
+        const fd = await request.formData(); const file = fd.get("file"); const loja = fd.get("loja") || "geral";
+        if (!file) return json({ error: "Sem arquivo" }, 400, cors);
+        const key = `lojas/${loja}/${Date.now()}-${file.name}`;
+        if (env.R2) await env.R2.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
+        return json({ ok: true, key }, 200, cors);
+      } catch (e) { return json({ error: e.message }, 500, cors); }
+    }
+    if (path === "/api/criar-loja" && request.method === "POST") {
+      try {
+        const b = await request.json();
+        const name = (b.storeName || "").trim(); const ownerName = (b.ownerName || "").trim(); const email = (b.email || "").trim().toLowerCase(); const password = b.password || ""; const whatsapp = (b.whatsapp || "").trim();
+        if (!name || !ownerName || !email || !password) return json({ error: "Preencha nome da loja, seu nome, email e senha." }, 400, cors);
+        const slug = slugify(name);
+        if (env.DB) {
+          const exists = await env.DB.prepare("SELECT id FROM stores WHERE slug = ?").bind(slug).first();
+          if (exists) return json({ error: "Esse nome de loja ja existe." }, 400, cors);
+          const userId = crypto.randomUUID(); const storeId = crypto.randomUUID(); const passHash = await sha256(password);
+          await env.DB.prepare("INSERT INTO users (id, name, email, password_hash, whatsapp) VALUES (?,?,?,?,?)").bind(userId, ownerName, email, passHash, whatsapp).run();
+          await env.DB.prepare("INSERT INTO stores (id, owner_id, slug, name, whatsapp) VALUES (?,?,?,?,?)").bind(storeId, userId, slug, name, whatsapp).run();
+          await env.DB.prepare("INSERT INTO store_settings (store_id) VALUES (?)").bind(storeId).run();
+        }
+        return json({ ok: true, slug, storeUrl: "/?loja=" + slug }, 200, cors);
+      } catch (e) { return json({ error: e.message }, 500, cors); }
+    }
+    return fetch(request);
+  },
+};
+function json(o,s,c){ return new Response(JSON.stringify(o), {status:s, headers:{"Content-Type":"application/json", ...c}}); }
+function slugify(t){ return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40); }
+async function sha256(t){ const b=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
