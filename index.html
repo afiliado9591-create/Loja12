@@ -1,514 +1,143 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ChatShop — Busca de produtos com IA</title>
-<meta name="description" content="Busque produtos por texto ou voz e compare ofertas do Mercado Livre, Shein, Shopee e mais.">
-<meta property="og:title" content="ChatShop — Busca de produtos com IA">
-<meta property="og:description" content="Digite ou fale o que procura e veja o catálogo.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🛍️%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#fdf7f6;--fg:#3b1a22;--card:#fff;--pri:#7a1f3d;--prf:#fdf3f3;--sec:#f8e6e8;--mut:#f6eded;--mf:#8a6a70;--bd:#efd9dc;--wa:#25c866;--rad:14px;--hero:linear-gradient(135deg,#7a1f3d,#a8465f);--sh:0 12px 32px -14px rgba(122,31,61,.4)}
-*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--fg);font:16px/1.5 "DM Sans",system-ui,sans-serif}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.01em;line-height:1.15}h1{font-size:clamp(2rem,6vw,3.4rem)}h2{font-size:1.7rem}a{color:var(--pri);text-decoration:none}
-.wrap{max-width:1100px;margin:auto;padding:28px 16px}.narrow{max-width:380px;margin:auto;padding:40px 16px}.c{text-align:center;padding:40px}.mut{color:var(--mf);font-size:.9rem}.sm{font-size:.85rem;padding:6px 14px}
-#hd{position:sticky;top:0;z-index:30;background:rgba(253,247,246,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
-#hd div{max-width:1100px;margin:auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-#hd .logo{font:600 1.5rem Fraunces,serif;color:var(--pri)}#hd nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}#hd nav a{padding:6px 12px;border-radius:99px;font-size:.9rem}#hd nav a:hover{background:var(--sec)}
-.btn{display:inline-block;border:1px solid transparent;border-radius:99px;padding:10px 20px;font:600 .95rem inherit;cursor:pointer;background:var(--sec);color:var(--pri);text-align:center}
-.hero-b{background:var(--hero);color:#fff;box-shadow:var(--sh)}.out{background:transparent;border-color:var(--bd);color:var(--fg)}.sec{background:var(--sec)}.wa{background:var(--wa);color:#fff}.ghost{background:none}.full{width:100%}.btn:disabled{opacity:.5}
-.hero{max-width:1100px;margin:auto;padding:48px 16px;display:grid;gap:32px;align-items:center}@media(min-width:800px){.hero{grid-template-columns:1fr 1fr}}
-.eyebrow{text-transform:uppercase;letter-spacing:.15em;font-size:.8rem;font-weight:700;color:var(--pri);margin-bottom:12px}.sub{margin:16px 0 24px;color:var(--mf);font-size:1.1rem;max-width:30rem}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.heroimg{aspect-ratio:4/3;border-radius:24px;background:var(--hero);display:grid;place-items:center;font-size:5rem;overflow:hidden;box-shadow:var(--sh)}.heroimg img{width:100%;height:100%;object-fit:cover}
-.grid3{max-width:1100px;margin:auto;padding:0 16px 32px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.sec-t{max-width:1100px;margin:16px auto;padding:0 16px}
-.card{display:block;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px;color:inherit}a.card:hover{box-shadow:var(--sh)}.card h3{margin:6px 0}
-footer{border-top:1px solid var(--bd);padding:28px;text-align:center;font-size:.85rem;color:var(--mf);margin-top:32px}
-.bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}.tabs{display:flex;gap:6px;flex-wrap:wrap;background:var(--mut);padding:4px;border-radius:12px;margin-bottom:16px;width:fit-content}
-.tab{border:0;background:none;padding:8px 14px;border-radius:9px;font:500 .9rem inherit;cursor:pointer;color:var(--mf)}.tab.on{background:var(--card);color:var(--fg);box-shadow:0 1px 3px #0002}
-.stack{display:grid;gap:14px}label{font-size:.85rem;font-weight:600;display:grid;gap:4px}.chk{display:flex;justify-content:space-between;align-items:center;background:var(--mut);padding:12px;border-radius:12px;font-weight:500}
-input,textarea,select{font:inherit;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--fg);width:100%}input[type=checkbox]{width:auto;accent-color:var(--pri);width:20px;height:20px}textarea{min-height:70px}select{width:auto;border-radius:99px}
-.lnk{background:none;border:0;color:var(--pri);margin-top:14px;width:100%;cursor:pointer;font:inherit}.form{max-width:640px;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:22px}
-.item{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:8px;font-size:.9rem}.item>.g{flex:1;min-width:180px}.item img,.item .ph{width:72px;height:72px;border-radius:12px;object-fit:cover;background:var(--mut)}
-.badge{font-size:.75rem;padding:2px 10px;border-radius:99px;background:var(--sec);color:var(--pri);margin-right:4px}.pr{font-weight:700;color:var(--pri)}
-.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}.stat{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px}.stat p{font-size:.75rem;color:var(--mf)}.stat b{font:600 1.5rem Fraunces,serif}
-.shophead{background:var(--hero);color:#fff;text-align:center;padding:48px 16px}.shophead p{max-width:36rem;margin:10px auto 0;opacity:.9}
-.prods{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}@media(min-width:800px){.prods{grid-template-columns:repeat(4,1fr)}}
-.prod{background:var(--card);border:1px solid var(--bd);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}.prod>img,.prod>.ph{aspect-ratio:3/4;width:100%;object-fit:cover;background:var(--sec)}.pb{padding:12px;display:grid;gap:8px;margin-top:auto}.pb b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.ov{position:fixed;inset:0;background:#0006;z-index:50;display:flex;align-items:flex-end;justify-content:center}@media(min-width:600px){.ov{align-items:center}}
-.sheet{background:var(--card);width:100%;max-width:420px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px;display:grid;gap:12px}@media(min-width:600px){.sheet{border-radius:24px}}
-.ch{display:flex;justify-content:space-between;align-items:center}.x{border:0;background:none;font-size:1.2rem;cursor:pointer}.msgs{display:grid;gap:8px;min-height:80px}
-.m{max-width:85%;padding:8px 12px;border-radius:16px;font-size:.9rem}.bot{background:var(--mut)}.me{background:var(--pri);color:#fff;margin-left:auto}.chip{border:1px solid var(--bd);background:#fff;border-radius:99px;padding:5px 12px;font-size:.8rem;cursor:pointer;margin:0 6px 6px 0}
-.faq{background:var(--mut);padding:10px;border-radius:12px;display:grid;gap:6px;margin-bottom:8px}
-#toast{position:fixed;top:12px;left:0;right:0;z-index:99;display:grid;gap:6px;justify-items:center;pointer-events:none}.t{background:#1f7a4a;color:#fff;padding:10px 18px;border-radius:12px;font-size:.9rem}.t.err{background:#b3261e}
-.ai{max-width:760px;margin:auto;padding:20px 16px 0;min-height:calc(100vh - 60px);display:flex;flex-direction:column}
-.aihead{text-align:center;padding:18px 0 8px}.shopico{width:84px;height:84px;margin:0 auto 12px;border-radius:26px;background:var(--hero);display:grid;place-items:center;font-size:2.6rem;box-shadow:var(--sh)}.aihead h1{font-size:clamp(1.5rem,5vw,2.2rem)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips .chip{white-space:nowrap;margin:0;flex:0 0 auto}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-#feed{flex:1;padding:8px 0}.blk{display:grid;gap:10px}.pgrid{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}@media(min-width:700px){.pgrid{grid-template-columns:repeat(3,1fr)}}
-.pc{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;color:inherit;display:flex;flex-direction:column}.pimg{position:relative;aspect-ratio:1;background:var(--sec)}.pimg img{width:100%;height:100%;object-fit:cover}.tag{position:absolute;left:6px;top:6px;background:#000a;color:#fff;font-size:.65rem;padding:2px 8px;border-radius:99px}.pb2{padding:10px;display:grid;gap:6px;margin-top:auto}.pt{font-size:.85rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
-.topmenu{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;background:rgba(253,247,246,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);padding:10px 12px}.hico{font-size:1.5rem}.topmenu .chips{flex:1;padding:0}.mini{border:0;margin-top:24px}.sbar{position:sticky;top:58px;z-index:20;display:flex;gap:6px;align-items:center;background:var(--bg);padding:10px 0}.sbar input{border-radius:99px;padding:12px 16px}.mic,.send{flex:0 0 46px;height:46px;border-radius:50%;border:0;cursor:pointer;font-size:1.1rem}.mic{background:var(--sec)}.mic.rec{background:#b3261e;animation:pu 1s infinite}.send{background:var(--hero);color:#fff}@keyframes pu{50%{opacity:.5}}
-.log{background:#1b1015;color:#e9d7da;padding:10px;border-radius:12px;font-size:.8rem;white-space:pre-wrap;max-height:240px;overflow:auto;margin-top:12px}.log:empty{display:none}
-/* ---- Home estilo chat de IA ---- */
-body.gpt{background:#fff;color:#0d0d0d}
-body.gpt .topmenu{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid #ececf1;padding:8px 12px}
-.brand{display:flex;align-items:center;gap:6px;font-size:1.4rem;color:#0d0d0d;flex:0 0 auto}.brand b{font:600 1rem "DM Sans",sans-serif}
-@media(max-width:620px){.brand b{display:none}}
-body.gpt .topmenu .chips{flex:1;padding:0;justify-content:center}
-body.gpt .topmenu .chip{border:0;background:none;color:#6e6e80;font:500 .9rem "DM Sans",sans-serif;padding:8px 12px;border-radius:99px}
-body.gpt .topmenu .chip:hover{background:#f4f4f6}
-body.gpt .topmenu .chip.on{background:#ececf1;color:#0d0d0d}
-.usr{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:0;background:none;color:#0d0d0d;display:grid;place-items:center;cursor:pointer;font-size:1.1rem}.usr:hover{background:#f4f4f6}
-.gpt-wrap{max-width:1040px;margin:auto;padding:0 16px;min-height:calc(100dvh - 58px);display:flex;flex-direction:column}
-.gpt-wrap.empty{justify-content:center;padding-bottom:10vh}
-.gpt-wrap.empty #feed{display:none}.gpt-wrap.has .hero2,.gpt-wrap.has .foot{display:none}
-.hero2{text-align:center;margin-bottom:22px}.mark{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:#f4f4f6;display:grid;place-items:center;font-size:2rem}
-.hero2 h1{font:600 clamp(1.6rem,5vw,2.2rem) "DM Sans",sans-serif;letter-spacing:-.02em;color:#0d0d0d}
-.dock{max-width:760px;width:100%;margin:0 auto}
-.gpt-wrap.has .dock{position:sticky;bottom:0;background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0));padding:14px 0 calc(10px + env(safe-area-inset-bottom,0px));margin-top:auto}
-.composer{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e0e0e6;border-radius:32px;padding:7px 7px 7px 20px;box-shadow:0 4px 24px -8px rgba(0,0,0,.18)}
-.composer:focus-within{border-color:#c5c5d0}
-.composer input{border:0;outline:0;background:none;box-shadow:none;border-radius:0;flex:1;width:auto;padding:12px 0;font-size:1rem;color:#0d0d0d}
-.act{flex:0 0 52px;width:52px;height:52px;border-radius:50%;border:0;background:#25d366;color:#fff;display:grid;place-items:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .15s,box-shadow .15s,background .15s;box-shadow:0 6px 16px -6px rgba(37,211,102,.7)}
-.act:hover{background:#1fbb5a}.act.rec{transform:scale(1.14);box-shadow:0 0 0 9px rgba(37,211,102,.25);animation:pu 1s infinite}
-.hint{text-align:center;font-size:.78rem;color:#8e8ea0;margin-top:8px;min-height:1.1em}.foot{text-align:center;font-size:.8rem;margin-top:26px;color:#8e8ea0}.foot a{color:#6e6e80}
-#feed{flex:1;padding:18px 0 8px}.blk{display:grid;gap:14px;scroll-margin-top:70px}
-.gpt-wrap .m.me{justify-self:end;max-width:82%;background:#f0f0f3;color:#0d0d0d;border-radius:20px;padding:10px 16px;font-size:.98rem}
-.airow{display:flex;gap:10px;align-items:flex-start}.av{flex:0 0 32px;height:32px;border-radius:50%;background:#f4f4f6;display:grid;place-items:center;font-size:1.05rem}.aitext{padding-top:5px;color:#0d0d0d;font-size:1rem}
-.pgrid{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}@media(min-width:700px){.pgrid{grid-template-columns:repeat(3,1fr)}}@media(min-width:980px){.pgrid{grid-template-columns:repeat(4,1fr)}}
-.pc{background:#fff;border:1px solid #ececf1;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;color:#0d0d0d;transition:box-shadow .2s,transform .2s}
-.pc:hover{box-shadow:0 14px 30px -14px rgba(0,0,0,.3);transform:translateY(-2px)}
-.pimg{position:relative;aspect-ratio:1;background:#f4f4f6}.pimg img{width:100%;height:100%;object-fit:cover}.noimg{height:100%;display:grid;place-items:center;font-size:2.4rem}
-.tag{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.95);color:#0d0d0d;font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:99px}
-.off{position:absolute;right:8px;top:8px;background:#25d366;color:#fff;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:99px}
-.pb2{padding:12px;display:grid;gap:8px;margin-top:auto}.pt{font-size:.88rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em}
-.pp{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.price{font-size:1.1rem;font-weight:700}.old{font-size:.8rem;color:#8e8ea0}
-.offer{background:#0d0d0d;color:#fff;border-radius:99px;text-align:center;padding:9px;font-weight:600;font-size:.85rem}
-.sk{aspect-ratio:3/4;border-radius:18px;background:linear-gradient(90deg,#f4f4f6 25%,#ececf1 50%,#f4f4f6 75%);background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
-.pager{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:6px 0 14px}.pager:empty{display:none}
-.pg{min-width:40px;height:40px;border-radius:12px;border:1px solid #e0e0e6;background:#fff;color:#0d0d0d;font:600 .9rem "DM Sans",sans-serif;cursor:pointer}.pg.on{background:#0d0d0d;color:#fff;border-color:#0d0d0d}.pg:disabled{opacity:.35;cursor:default}.dots{align-self:center;color:#8e8ea0}
+<head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
 </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatShop - Crie sua loja</title>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="hd"></div><main id="app"></main><div id="modal"></div><div id="toast"></div>
+<header class="topo">
+  <div class="logo">CHATSHOP</div>
+  <a class="btn" href="#criar">Criar sua loja</a>
+</header>
+
+<!-- VISTA DA PLATAFORMA - aparece no dominio principal -->
+<div id="view-plataforma">
+  <section class="hero">
+    <h1>Crie sua loja em 1 minuto</h1>
+    <p>Modelo de loja pronta igual à Dridalia. Sua loja, seus produtos, seu WhatsApp e seu painel de admin.</p>
+    <a class="btn grande" href="#criar">Criar minha loja grátis</a>
+    <p><small>Sem cartão. Sem complicação.</small></p>
+  </section>
+
+  <section class="vitrine-exemplo">
+    <h2>Exemplo de loja pronta</h2>
+    <div class="grid" id="produtos-exemplo"></div>
+  </section>
+
+  <section class="card" id="criar">
+    <h2>Criar minha loja</h2>
+    <label>Nome da sua loja</label>
+    <input id="storeName" placeholder="Ex: Maria Modas">
+    <label>Seu nome</label>
+    <input id="ownerName" placeholder="Seu nome">
+    <label>WhatsApp da loja</label>
+    <input id="whatsapp" placeholder="11999999999">
+    <label>Seu e-mail</label>
+    <input id="email" type="email" placeholder="voce@email.com">
+    <label>Crie uma senha</label>
+    <input id="password" type="password" placeholder="********">
+    <button class="btn grande" onclick="criarLoja()">Criar minha loja grátis</button>
+    <div id="msg"></div>
+  </section>
+</div>
+
+<!-- VISTA DA LOJA DO CLIENTE - aparece quando abre subdominio da loja ou ?loja= -->
+<div id="view-loja" style="display:none">
+  <section class="hero">
+    <h1 id="storeNameTitle">Minha Loja</h1>
+    <p>Loja Oficial • Compre direto pelo WhatsApp</p>
+  </section>
+  <div class="grid" id="produtos-loja"></div>
+  <a class="wa" id="waBtn" href="#" target="_blank">Chamar no WhatsApp</a>
+</div>
+
 <script>
-const API = "https://chatshop-api.bmlimp8.workers.dev";
-const $ = (s) => document.querySelector(s), app = $("#app");
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const brl = (n) => Number(n || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const S = { user: JSON.parse(localStorage.getItem("u") || "null") };
-const toast = (m, err) => { const t = document.createElement("div"); t.className = "t" + (err ? " err" : ""); t.textContent = m; $("#toast").append(t); setTimeout(() => t.remove(), 3200); };
-const fail = (e) => toast(e.message || "Erro", 1);
+const host = location.hostname;
+const params = new URLSearchParams(location.search);
+const lojaParam = params.get('loja');
+const sub = host.split('.')[0];
+const eLoja = lojaParam || (sub !== 'www' && sub !== 'chatshop' && sub !== 'localhost' && host.includes('.'));
+const slugLoja = lojaParam || (eLoja ? sub : 'demo');
 
-async function api(p, o = {}) {
-  const h = {}, tk = localStorage.getItem("t"); if (tk) h.authorization = "Bearer " + tk;
-  let b = o.body; if (b instanceof Blob) h["content-type"] = b.type; else if (b) { h["content-type"] = "application/json"; b = JSON.stringify(b); }
-  const r = await fetch(API + p, { method: o.method || (b ? "POST" : "GET"), headers: h, body: b });
-  const d = await r.json().catch(() => ({}));
-  if (r.status === 401 && tk) { logout(); throw new Error("Sessão expirada"); }
-  if (!r.ok) throw new Error(d.error || "Erro");
-  return d;
-}
-const setAuth = (d) => { localStorage.setItem("t", d.token); localStorage.setItem("u", JSON.stringify(d.user)); S.user = d.user; };
-function logout() { localStorage.removeItem("t"); localStorage.removeItem("u"); S.user = null; location.hash = "#/"; header(); }
-const header = () => {
-  const hh = location.hash;
-  if (hh === "" || hh === "#" || hh === "#/" || hh.startsWith("#/loja/")) { $("#hd").innerHTML = ""; return; }
-  const u = S.user;
-  $("#hd").innerHTML = `<div><a class="logo" href="#/">ChatShop</a><nav>${u ? `<a href="#/lojista">Lojista</a><a href="#/afiliado">Afiliado</a>${u.admin ? '<a href="#/admin">Admin</a>' : ""}<button class="btn ghost sm" id="out">Sair</button>` : '<a href="#/plataforma">Para lojistas</a><a class="btn hero-b sm" href="#/auth">Entrar</a>'}</nav></div>`;
-  if (u) $("#out").onclick = logout;
-};
-const modal = (h) => { const m = $("#modal"); m.innerHTML = `<div class="ov"><div class="sheet">${h}</div></div>`; m.firstChild.onclick = (e) => { if (e.target === m.firstChild || e.target.closest("[data-x]")) closeM(); }; };
-const closeM = () => ($("#modal").innerHTML = "");
-const stat = (l, v) => `<div class="stat"><p>${l}</p><b>${v}</b></div>`;
-const sum = (a, k) => a.reduce((s, o) => s + Number(o[k] || 0), 0);
-
-// ---------- Home: busca de produtos com IA (estilo chat) ----------
-const SRCS = [["", "Todos"], ["mercadolivre", "Mercado Livre"], ["shopee", "Shopee"], ["shein", "Shein"], ["dridalia", "Dridália Modas"]];
-const SRCN = Object.fromEntries(SRCS), HS = { src: "", q: "", voice: localStorage.getItem("voice") !== "0" };
-const ICON = {
-  mic: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>',
-  send: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
-  user: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
-};
-const prodCard = (p) => {
-  const off = p.price && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
-  return `<a class="pc" href="${esc(p.url)}" target="_blank" rel="sponsored noopener"><div class="pimg">${p.image_url ? `<img loading="lazy" src="${esc(p.image_url)}" alt="${esc(p.title)}">` : '<div class="noimg">🛍️</div>'}<span class="tag">${esc(SRCN[p.source] || p.source)}</span>${off ? `<span class="off">-${off}%</span>` : ""}</div><div class="pb2"><p class="pt">${esc(p.title)}</p><div class="pp">${p.price ? `<b class="price">${brl(p.price)}</b>` : ""}${off ? `<s class="old">${brl(p.old_price)}</s>` : ""}</div><span class="offer">Ver oferta</span></div></a>`;
-};
-const pager = (cur, tot) => {
-  if (tot <= 1) return "";
-  const ps = [...new Set([1, tot, cur - 1, cur, cur + 1])].filter((x) => x >= 1 && x <= tot).sort((a, b) => a - b);
-  let out = "", prev = 0;
-  for (const p of ps) { if (p - prev > 1) out += '<span class="dots">…</span>'; out += `<button class="pg ${p === cur ? "on" : ""}" data-p="${p}">${p}</button>`; prev = p; }
-  return `<button class="pg" data-p="${cur - 1}" ${cur === 1 ? "disabled" : ""}>‹</button>${out}<button class="pg" data-p="${cur + 1}" ${cur === tot ? "disabled" : ""}>›</button>`;
-};
-// voz do navegador
-const NOISE = new Set(["quero", "preciso", "procuro", "buscar", "mostre", "mostrar", "me", "um", "uma", "uns", "de", "da", "do", "para", "com", "por", "favor"]);
-const plural = (w) => (/s$/.test(w) ? w : /m$/.test(w) ? w.slice(0, -1) + "ns" : /[rz]$/.test(w) ? w + "es" : /[aeiouãõáéíóúâêô]$/.test(w) ? w + "s" : w);
-const say = (q, n, partial) => {
-  const ws = q.toLowerCase().replace(/(?:até|ate|menos de|abaixo de)\s*r?\$?\s*\d+(\s*reais)?/g, "").split(/\s+/).filter((x) => x && !NOISE.has(x));
-  if (!n) return `Não encontrei ${ws.join(" ") || "nada"}.`;
-  if (partial) return `Não achei exatamente ${ws.join(" ")}, mas encontrei ${n} produto${n > 1 ? "s parecidos" : " parecido"}.`;
-  if (!ws.length) return `Encontrei ${n} produtos.`;
-  return n === 1 ? `Encontrei 1 resultado para ${ws.join(" ")}.` : `Encontrei ${n} ${ws.map(plural).join(" ")}.`;
-};
-const speak = (t) => { if (!HS.voice || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "pt-BR"; speechSynthesis.speak(u); };
-const SKEL = '<div class="sk"></div>'.repeat(8);
-async function home() {
-  HS.q = "";
-  app.innerHTML = `<nav class="topmenu"><a class="brand" href="#/">🏪<b>ChatShop</b></a><div class="chips" id="srcs">${SRCS.slice(1).map(([k, v]) => `<button class="chip" data-k="${k}">${v}</button>`).join("")}</div><button class="usr" id="spk" title="Voz das respostas"></button><a class="usr" href="${S.user ? (S.user.admin ? "#/admin" : "#/lojista") : "#/auth"}" title="${S.user ? "Meu painel" : "Entrar"}">${ICON.user}</a></nav>
-  <div class="gpt-wrap empty" id="gw"><div class="hero2"><div class="mark">🏪</div><h1>O que você quer encontrar hoje?</h1></div>
-  <div id="feed"></div>
-  <div class="dock"><form id="sf" class="composer"><input id="sq" placeholder="Digite ou segure o botão verde e fale" autocomplete="off" enterkeyhint="search"><button type="button" id="act" class="act" aria-label="Segure para falar"></button></form><p class="hint" id="hint"></p><div class="foot">${S.user ? (S.user.admin ? '<a href="#/admin">Admin</a>' : '<a href="#/lojista">Meu painel</a>') : '<a href="#/plataforma">Criar minha loja</a> · <a href="#/auth">Entrar</a>'}</div></div></div>`;
-  const gw = $("#gw"), feed = $("#feed"), inp = $("#sq"), act = $("#act"), hint = $("#hint"), spk = $("#spk");
-  const mark = () => app.querySelectorAll("#srcs .chip").forEach((c) => c.classList.toggle("on", c.dataset.k === HS.src));
-  const spkIcon = () => (spk.textContent = HS.voice ? "🔊" : "🔇");
-  spk.onclick = () => { HS.voice = !HS.voice; localStorage.setItem("voice", HS.voice ? "1" : "0"); if (!HS.voice && window.speechSynthesis) speechSynthesis.cancel(); spkIcon(); };
-  const setHint = (t) => (hint.textContent = t);
-  const IDLE = "Segure o botão verde para falar e solte para enviar";
-  const sync = () => { const txt = inp.value.trim() && !rec; act.innerHTML = txt ? ICON.send : ICON.mic; act.setAttribute("aria-label", txt ? "Enviar" : "Segure para falar"); };
-
-  async function run(q) {
-    gw.classList.replace("empty", "has");
-    const blk = document.createElement("div"); blk.className = "blk";
-    blk.innerHTML = `<div class="m me">${esc(q)}</div><div class="airow"><span class="av">🏪</span><div class="aitext">Buscando…</div></div><div class="pgrid">${SKEL}</div><div class="pager"></div>`;
-    feed.innerHTML = ""; feed.append(blk);
-    const txt = blk.querySelector(".aitext"), grid = blk.querySelector(".pgrid"), pg = blk.querySelector(".pager");
-    const load = async (page, first) => {
-      try {
-        const r = await api(`/catalog/search?q=${encodeURIComponent(q)}&source=${HS.src}&offset=${(page - 1) * 20}`);
-        const where = HS.src ? ` em ${SRCN[HS.src]}` : "", s = r.total > 1 ? "s" : "";
-        txt.textContent = !r.total ? `Não encontrei “${q}”${where}. Tente palavras mais simples, como só o tipo do produto.` : r.partial ? `Não achei exatamente “${q}”${where}, mas encontrei ${r.total} produto${s} parecido${s}:` : `Encontrei ${r.total} produto${s} para “${q}”${where}:`;
-        if (first) speak(say(q, r.total, r.partial));
-        grid.innerHTML = r.items.map(prodCard).join("");
-        pg.innerHTML = pager(page, r.pages);
-        if (!first) blk.scrollIntoView({ behavior: "smooth", block: "start" });
-      } catch (x) { txt.textContent = "Não consegui buscar agora. Tente de novo."; grid.innerHTML = ""; fail(x); }
-    };
-    pg.onclick = (e) => { const b = e.target.closest("[data-p]"); if (b && !b.disabled) { grid.innerHTML = SKEL; load(+b.dataset.p, false); } };
-    await load(1, true);
-  }
-  const ask = (q) => { HS.q = q; inp.value = ""; sync(); run(q); };
-  $("#srcs").onclick = (e) => { const c = e.target.closest("[data-k]"); if (!c) return; HS.src = HS.src === c.dataset.k ? "" : c.dataset.k; mark(); if (HS.q) run(HS.q); };
-  $("#sf").onsubmit = (e) => { e.preventDefault(); const q = inp.value.trim(); if (q && !rec) ask(q); };
-  inp.oninput = sync;
-
-  // botão verde: segure para falar, solte para enviar (um toque rápido liga/desliga a gravação)
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let rec = null, heard = "", holding = false, t0 = 0, sx = 0, cancelled = false, toggled = false, stopOnUp = false;
-  function startRec() {
-    if (!SR) return toast("Este navegador não tem reconhecimento de voz. Digite a busca.", 1);
-    if (window.speechSynthesis) speechSynthesis.cancel();
-    heard = ""; cancelled = false; inp.value = "";
-    const r = new SR(); r.lang = "pt-BR"; r.continuous = true; r.interimResults = true;
-    r.onresult = (e) => { heard = [...e.results].map((x) => x[0].transcript).join(" ").trim(); inp.value = heard; };
-    r.onerror = (e) => { if (!["no-speech", "aborted"].includes(e.error)) toast("Não consegui usar o microfone. Libere a permissão no navegador.", 1); };
-    r.onend = () => { const q = heard; rec = null; toggled = false; act.classList.remove("rec"); setHint(IDLE); inp.value = ""; sync(); if (q && !cancelled) ask(q); };
-    try { r.start(); rec = r; act.classList.add("rec"); setHint("Gravando… solte para enviar · arraste para a esquerda para cancelar"); sync(); } catch { rec = null; }
-  }
-  act.onpointerdown = (e) => {
-    if (inp.value.trim() && !rec) return;
-    e.preventDefault(); try { act.setPointerCapture(e.pointerId); } catch {}
-    if (rec && toggled) { stopOnUp = true; return; }
-    holding = true; t0 = Date.now(); sx = e.clientX; startRec();
-  };
-  act.onpointermove = (e) => { if (holding && rec) { cancelled = e.clientX - sx < -70; setHint(cancelled ? "Solte para cancelar" : "Gravando… solte para enviar · arraste para a esquerda para cancelar"); } };
-  act.onpointerup = () => {
-    if (stopOnUp) { stopOnUp = false; if (rec) rec.stop(); return; }
-    if (!holding) return;
-    holding = false;
-    if (!rec) return;
-    if (Date.now() - t0 < 350) { toggled = true; setHint("Falando… toque no botão verde para enviar"); } else rec.stop();
-  };
-  act.onpointercancel = () => { if (holding) { holding = false; cancelled = true; if (rec) rec.stop(); } };
-  act.oncontextmenu = (e) => e.preventDefault();
-  act.onclick = () => { const q = inp.value.trim(); if (q && !rec) ask(q); };
-  mark(); spkIcon(); sync(); setHint(IDLE);
-}
-// ---------- Plataforma (lojistas) ----------
-async function plataforma() {
-  const st = await api("/stores").catch(() => []);
-  const f = [["🏬", "Painel do lojista", "Produtos, pedidos, afiliados e comissões da sua loja."], ["💬", "Chatbot por produto", "Ative em cada produto e cadastre as perguntas frequentes."], ["🤝", "Programa de afiliados", "Você define a % de comissão e cada afiliado ganha seu link."]];
-  app.innerHTML = `<section class="hero"><div><p class="eyebrow">Plataforma de lojas virtuais</p><h1>Sua loja de moda, com chatbot e afiliados vendendo por você.</h1><p class="sub">Crie a loja, cadastre produtos com perguntas prontas e receba pedidos direto no WhatsApp.</p><div class="row"><a class="btn hero-b" href="#/lojista">Criar minha loja</a><a class="btn out" href="#/afiliado">Quero ser afiliado</a></div></div><div class="heroimg"><img src="hero.jpg" alt="Araras com vestidos em tons de rosa e vinho" onerror="this.replaceWith('🛍️')"></div></section>
-  <section class="grid3">${f.map(([i, t, d]) => `<div class="card"><div style="font-size:1.6rem">${i}</div><h3>${t}</h3><p class="mut">${d}</p></div>`).join("")}</section>
-  ${st.length ? `<div class="sec-t"><h2>Lojas na ChatShop</h2></div><section class="grid3">${st.map((s) => `<a class="card" href="#/loja/${esc(s.slug)}"><h3>${esc(s.name)}</h3><p class="mut">${esc(s.description || "Visite a loja")}</p></a>`).join("")}</section>` : ""}
-  <footer>ChatShop © 2026</footer>`;
+if (eLoja) {
+  document.getElementById('view-plataforma').style.display = 'none';
+  document.getElementById('view-loja').style.display = 'block';
+  document.getElementById('storeNameTitle').textContent = slugLoja;
+  document.title = slugLoja + ' - ChatShop';
+  carregarProdutos(slugLoja, 'produtos-loja');
+} else {
+  carregarProdutos('demo', 'produtos-exemplo');
 }
 
-// ---------- Login ----------
-let mode = "in";
-function auth() {
-  const up = mode === "up";
-  app.innerHTML = `<div class="narrow"><h1>${up ? "Criar conta" : "Entrar"}</h1><p class="mut" style="margin:6px 0 20px">Uma conta serve para lojista e afiliado.</p><form id="f" class="stack">${up ? '<label>Nome<input name="name" required></label>' : ""}<label>E-mail<input name="email" type="email" required></label><label>Senha<input name="password" type="password" minlength="6" required></label><button class="btn hero-b">${up ? "Criar conta" : "Entrar"}</button></form><button class="lnk" id="sw">${up ? "Já tem conta? Entrar" : "Não tem conta? Cadastre-se"}</button></div>`;
-  $("#sw").onclick = () => { mode = up ? "in" : "up"; auth(); };
-  $("#f").onsubmit = async (e) => {
-    e.preventDefault();
-    try { setAuth(await api("/auth/" + (up ? "signup" : "login"), { body: Object.fromEntries(new FormData(e.target)) })); header(); location.hash = S.user.admin ? "#/admin" : "#/lojista"; } catch (x) { fail(x); }
-  };
-}
-
-// ---------- Loja pública ----------
-async function loja(slug, ref) {
-  const k = "ref:" + slug; if (ref) localStorage.setItem(k, ref); ref = ref || localStorage.getItem(k);
-  const d = await api("/stores/" + encodeURIComponent(slug)).catch(() => null);
-  if (!d) { app.innerHTML = '<p class="c">Loja não encontrada. <a href="#/">Voltar</a></p>'; return; }
-  const { store: s, products: ps } = d, by = (id) => ps.find((p) => p.id === id);
-  document.title = s.name + " — ChatShop";
-  app.innerHTML = `<header class="shophead"><h1>${esc(s.name)}</h1>${s.description ? `<p>${esc(s.description)}</p>` : ""}</header><div class="wrap">${ps.length ? "" : '<p class="c mut">Em breve novidades por aqui.</p>'}<div class="prods">${ps.map((p) => `<div class="prod">${p.image_url ? `<img loading="lazy" src="${esc(p.image_url)}" alt="${esc(p.name)}">` : '<div class="ph"></div>'}<div class="pb"><b>${esc(p.name)}</b><span class="pr">${brl(p.price)}</span>${p.chatbot_enabled && p.faqs.length ? `<button class="btn sec sm" data-chat="${p.id}">💬 Dúvidas</button>` : ""}<button class="btn wa sm" data-buy="${p.id}">Pedir no WhatsApp</button></div></div>`).join("")}</div></div>`;
-  app.onclick = (e) => {
-    const c = e.target.closest("[data-chat]"), b = e.target.closest("[data-buy]");
-    if (c) chat(by(c.dataset.chat), () => buy(by(c.dataset.chat), s, ref)); else if (b) buy(by(b.dataset.buy), s, ref);
-  };
-}
-function chat(p, onBuy) {
-  modal(`<div class="ch"><b>${esc(p.name)}</b><button data-x class="x">✕</button></div><div id="msgs" class="msgs"><div class="m bot">Olá! Tire suas dúvidas sobre "${esc(p.name)}". Toque em uma pergunta:</div></div><div>${p.faqs.map((q, i) => `<button class="chip" data-q="${i}">${esc(q.question)}</button>`).join("")}</div><button class="btn wa full" id="cb">Quero comprar</button>`);
-  $("#modal").querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => { const q = p.faqs[b.dataset.q]; $("#msgs").insertAdjacentHTML("beforeend", `<div class="m me">${esc(q.question)}</div><div class="m bot">${esc(q.answer)}</div>`); }));
-  $("#cb").onclick = onBuy;
-}
-function buy(p, s, ref) {
-  modal(`<div class="ch"><b>${esc(p.name)}</b><button data-x class="x">✕</button></div><form id="bf" class="stack"><label>Seu nome<input name="name" required minlength="2"></label><label>Seu WhatsApp<input name="phone" required minlength="8"></label><label>Quantidade<input name="qty" type="number" min="1" max="100" value="1"></label><p class="pr" id="tt">Total: ${brl(p.price)}</p><button class="btn wa full">Enviar pedido no WhatsApp</button></form>`);
-  const f = $("#bf"); f.qty.oninput = () => ($("#tt").textContent = "Total: " + brl(p.price * (+f.qty.value || 1)));
-  f.onsubmit = async (e) => {
-    e.preventDefault(); const qty = +f.qty.value || 1;
-    try {
-      await api("/orders", { body: { product_id: p.id, qty, name: f.name.value, phone: f.phone.value, ref: ref || "" } });
-      const t = `Olá! Quero pedir:\n${qty}× ${p.name} — ${brl(p.price * qty)}\nNome: ${f.name.value}\nTelefone: ${f.phone.value}`;
-      const url = `https://wa.me/${s.whatsapp}?text=${encodeURIComponent(t)}`;
-      toast("Pedido registrado! Finalize no WhatsApp."); closeM(); window.open(url, "_blank") || (location.href = url);
-    } catch (x) { fail(x); }
-  };
-}
-
-// ---------- Painel do lojista ----------
-const L = { sid: null, tab: "produtos", creating: false };
-const TABS = { produtos: "Produtos", pedidos: "Pedidos", afiliados: "Afiliados", config: "Configurações" };
-async function lojista() {
-  const ss = await api("/my/stores");
-  if (!ss.length || L.creating) return novaLoja(ss.length > 0);
-  const s = ss.find((x) => x.id === L.sid) || ss[0]; L.sid = s.id;
-  app.innerHTML = `<div class="wrap"><div class="bar"><div><p class="mut">Admin da loja</p><h1 style="font-size:2rem">${esc(s.name)}</h1></div><div class="row">${ss.length > 1 ? `<select id="sel">${ss.map((x) => `<option value="${x.id}" ${x.id === s.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` : ""}<a class="btn out sm" href="#/loja/${esc(s.slug)}">Ver loja</a><button class="btn sec sm" id="nw">Nova loja</button></div></div><div class="tabs">${Object.entries(TABS).map(([k, v]) => `<button class="tab ${L.tab === k ? "on" : ""}" data-t="${k}">${v}</button>`).join("")}</div><div id="tb"></div></div>`;
-  if ($("#sel")) $("#sel").onchange = (e) => { L.sid = e.target.value; lojista(); };
-  $("#nw").onclick = () => { L.creating = true; lojista(); };
-  app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { L.tab = b.dataset.t; lojista(); }));
-  try { await { produtos: prods, pedidos: pedidos, afiliados: afils, config: conf }[L.tab](s, $("#tb")); } catch (e) { fail(e); }
-}
-function novaLoja(cancel) {
-  app.innerHTML = `<div class="wrap"><form id="f" class="form stack"><h1 style="font-size:1.8rem">Crie sua loja virtual</h1><label>Nome da loja<input name="name" required minlength="2"></label><label>WhatsApp para receber pedidos (com DDD)<input name="whatsapp" placeholder="55 11 99999-9999" required></label><div class="row"><button class="btn hero-b">Criar loja</button>${cancel ? '<button type="button" class="btn ghost" id="cn">Cancelar</button>' : ""}</div></form></div>`;
-  if (cancel) $("#cn").onclick = () => { L.creating = false; lojista(); };
-  $("#f").onsubmit = async (e) => {
-    e.preventDefault();
-    try { const r = await api("/stores", { body: Object.fromEntries(new FormData(e.target)) }); L.sid = r.id; L.creating = false; toast("Loja criada!"); lojista(); } catch (x) { fail(x); }
-  };
-}
-async function prods(s, box) {
-  const ps = await api("/my/products/" + s.id);
-  box.innerHTML = `<button class="btn hero-b" id="np" style="margin-bottom:14px">+ Novo produto</button>${ps.length ? "" : '<p class="mut">Nenhum produto ainda.</p>'}<div>${ps.map((p) => `<div class="item">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : '<div class="ph"></div>'}<div class="g"><b>${esc(p.name)}</b><br><span class="pr">${brl(p.price)}</span><br>${p.chatbot_enabled ? `<span class="badge">Chatbot · ${p.faqs.length} perguntas</span>` : ""}${p.active ? "" : '<span class="badge">Oculto</span>'}</div><button class="btn out sm" data-e="${p.id}">Editar</button><button class="btn ghost sm" data-d="${p.id}">🗑</button></div>`).join("")}</div>`;
-  $("#np").onclick = () => prodForm(s, null, box);
-  box.querySelectorAll("[data-e]").forEach((b) => (b.onclick = () => prodForm(s, ps.find((p) => p.id === b.dataset.e), box)));
-  box.querySelectorAll("[data-d]").forEach((b) => (b.onclick = async () => { if (!confirm("Excluir este produto?")) return; try { await api("/products/" + b.dataset.d, { method: "DELETE" }); prods(s, box); } catch (x) { fail(x); } }));
-}
-function prodForm(s, p, box) {
-  const faqs = p ? p.faqs : [{ question: "Quais tamanhos estão disponíveis?", answer: "" }, { question: "Qual o prazo de entrega?", answer: "" }];
-  const faqH = (q) => `<div class="faq"><input class="fq" placeholder="Pergunta" value="${esc(q.question)}"><textarea class="fa" placeholder="Resposta">${esc(q.answer)}</textarea><button type="button" class="btn ghost sm" onclick="this.parentElement.remove()">Remover</button></div>`;
-  box.innerHTML = `<form id="pf" class="form stack"><h2>${p ? "Editar produto" : "Novo produto"}</h2><label>Nome<input name="name" required value="${esc(p?.name)}"></label><label>Descrição<textarea name="description">${esc(p?.description)}</textarea></label><label>Preço (R$)<input name="price" type="number" step="0.01" min="0" value="${p?.price ?? 0}"></label><label>Foto do produto<input name="image_url" id="iu" placeholder="Cole um link https://…" value="${esc(p?.image_url)}"></label><label class="btn out sm" style="cursor:pointer"><span id="up">ou envie do seu aparelho</span><input type="file" id="fl" accept="image/*" hidden></label><div class="chk">Produto visível na loja<input type="checkbox" name="active" ${p?.active ?? 1 ? "checked" : ""}></div><div class="chk">Chatbot de dúvidas<input type="checkbox" name="chatbot_enabled" ${p?.chatbot_enabled ?? 1 ? "checked" : ""}></div><div id="fqs">${faqs.map(faqH).join("")}</div><button type="button" class="btn out sm" id="af">+ Pergunta</button><div class="row"><button class="btn hero-b">Salvar</button><button type="button" class="btn ghost" id="cn">Cancelar</button></div></form>`;
-  $("#af").onclick = () => $("#fqs").insertAdjacentHTML("beforeend", faqH({ question: "", answer: "" }));
-  $("#cn").onclick = () => prods(s, box);
-  $("#fl").onchange = async (e) => {
-    const f = e.target.files[0]; if (!f) return; if (f.size > 5242880) return toast("Imagem maior que 5MB", 1);
-    $("#up").textContent = "Enviando…";
-    try { $("#iu").value = (await api("/upload", { body: f })).url; toast("Imagem enviada"); } catch (x) { fail(x); }
-    $("#up").textContent = "ou envie do seu aparelho";
-  };
-  $("#pf").onsubmit = async (e) => {
-    e.preventDefault(); const f = e.target;
-    const body = { store_id: s.id, name: f.name.value, description: f.description.value, price: +f.price.value, image_url: f.image_url.value, active: f.active.checked, chatbot_enabled: f.chatbot_enabled.checked, faqs: [...document.querySelectorAll(".faq")].map((d) => ({ question: d.querySelector(".fq").value, answer: d.querySelector(".fa").value })) };
-    try { await api(p ? "/products/" + p.id : "/products", { method: p ? "PUT" : "POST", body }); toast("Produto salvo"); prods(s, box); } catch (x) { fail(x); }
-  };
-}
-async function pedidos(s, box) {
-  const os = await api("/orders/store/" + s.id), ok = os.filter((o) => o.status === "confirmed");
-  const lb = { pending: "Pendente", confirmed: "Confirmado", cancelled: "Cancelado" };
-  box.innerHTML = `<div class="stats">${stat("Pedidos", os.length)}${stat("Vendas confirmadas", brl(sum(ok, "total")))}${stat("Comissões a pagar", brl(sum(ok.filter((o) => !o.commission_paid), "commission")))}</div>${os.length ? "" : '<p class="mut">Nenhum pedido ainda.</p>'}${os.map((o) => `<div class="item"><div class="g"><b>${o.quantity}× ${esc(o.product_name)} · ${brl(o.total)}</b><br><span class="mut">${esc(o.customer_name)} · ${esc(o.customer_phone)} · ${new Date(o.created_at + "Z").toLocaleDateString("pt-BR")}</span>${o.aff_name ? `<br><span class="pr" style="font-size:.8rem">Afiliado: ${esc(o.aff_name)} — comissão ${brl(o.commission)}</span>` : ""}</div><select data-s="${o.id}">${Object.entries(lb).map(([k, v]) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${v}</option>`).join("")}</select>${o.affiliate_id && o.status === "confirmed" ? `<label class="row" style="font-size:.8rem"><input type="checkbox" data-p="${o.id}" ${o.commission_paid ? "checked" : ""}>Comissão paga</label>` : ""}</div>`).join("")}`;
-  const up = async (id, body) => { try { await api("/orders/" + id, { method: "PUT", body }); pedidos(s, box); } catch (x) { fail(x); } };
-  box.querySelectorAll("[data-s]").forEach((e) => (e.onchange = () => up(e.dataset.s, { status: e.value })));
-  box.querySelectorAll("[data-p]").forEach((e) => (e.onchange = () => up(e.dataset.p, { commission_paid: e.checked })));
-}
-async function afils(s, box) {
-  const as = await api("/affiliates/store/" + s.id);
-  box.innerHTML = `<p class="mut" style="margin-bottom:14px">${s.affiliates_enabled ? `Programa ativo · comissão de ${s.commission_percent}% por venda confirmada.` : "Programa de afiliados desativado nas configurações."}</p>${as.length ? "" : '<p class="mut">Nenhum afiliado ainda.</p>'}${as.map((a) => `<div class="item"><div class="g"><b>${esc(a.name || a.email)}</b><br><span class="mut">${esc(a.email)} · código ${esc(a.code)} · ${a.sales} vendas · ${brl(a.comm)}</span></div><span class="badge">${a.status === "approved" ? "Ativo" : "Bloqueado"}</span><button class="btn out sm" data-a="${a.id}" data-st="${a.status === "approved" ? "blocked" : "approved"}">${a.status === "approved" ? "Bloquear" : "Reativar"}</button></div>`).join("")}`;
-  box.querySelectorAll("[data-a]").forEach((b) => (b.onclick = async () => { try { await api("/affiliates/" + b.dataset.a, { method: "PUT", body: { status: b.dataset.st } }); afils(s, box); } catch (x) { fail(x); } }));
-}
-function conf(s, box) {
-  box.innerHTML = `<form id="cf" class="form stack"><label>Nome<input name="name" value="${esc(s.name)}"></label><label>Descrição<textarea name="description">${esc(s.description)}</textarea></label><label>WhatsApp<input name="whatsapp" value="${esc(s.whatsapp)}"></label><div class="chk">Programa de afiliados<input type="checkbox" name="affiliates_enabled" ${s.affiliates_enabled ? "checked" : ""}></div><label>Comissão dos afiliados (%)<input name="commission_percent" type="number" min="0" max="90" value="${s.commission_percent}"></label><div class="chk">Loja visível ao público<input type="checkbox" name="active" ${s.active ? "checked" : ""}></div><button class="btn hero-b">Salvar</button></form>`;
-  $("#cf").onsubmit = async (e) => {
-    e.preventDefault(); const f = e.target;
-    try { await api("/stores/" + s.id, { method: "PUT", body: { name: f.name.value, description: f.description.value, whatsapp: f.whatsapp.value, logo_url: s.logo_url, commission_percent: +f.commission_percent.value, affiliates_enabled: f.affiliates_enabled.checked, active: f.active.checked } }); toast("Configurações salvas"); lojista(); } catch (x) { fail(x); }
-  };
-}
-
-// ---------- Afiliado ----------
-async function afiliado() {
-  const d = await api("/my/affiliate"), ok = d.orders.filter((o) => o.status === "confirmed"), joined = new Set(d.mine.map((m) => m.store_id));
-  const link = (slug, code) => `${location.origin}${location.pathname}#/loja/${slug}?ref=${code}`;
-  const st = (o) => (o.status === "confirmed" ? (o.commission_paid ? "Paga" : "A receber") : o.status === "pending" ? "Aguardando loja" : "Cancelado");
-  app.innerHTML = `<div class="wrap"><h1 style="font-size:2rem;margin-bottom:16px">Painel do afiliado</h1><div class="stats">${stat("Vendas confirmadas", ok.length)}${stat("Comissão a receber", brl(sum(ok.filter((o) => !o.commission_paid), "commission")))}${stat("Comissão recebida", brl(sum(ok.filter((o) => o.commission_paid), "commission")))}</div>
-  <h2 style="margin:20px 0 10px">Meus links</h2>${d.mine.length ? "" : '<p class="mut">Entre no programa de uma loja abaixo para ganhar seu link.</p>'}${d.mine.map((m) => `<div class="item"><div class="g"><b>${esc(m.sname)}</b> <span class="mut">· ${m.commission_percent}% por venda</span><br><span class="mut" style="word-break:break-all">${esc(link(m.slug, m.code))}</span></div>${m.status !== "approved" ? '<span class="badge">Bloqueado</span>' : `<button class="btn out sm" data-c="${esc(link(m.slug, m.code))}">Copiar</button>`}</div>`).join("")}
-  <h2 style="margin:20px 0 10px">Lojas com programa de afiliados</h2>${d.stores.filter((s) => !joined.has(s.id)).map((s) => `<div class="item"><div class="g"><b>${esc(s.name)}</b><br><span class="pr">${s.commission_percent}% de comissão</span></div><button class="btn hero-b sm" data-j="${s.id}">Participar</button></div>`).join("")}
-  <h2 style="margin:20px 0 10px">Minhas vendas</h2>${d.orders.length ? "" : '<p class="mut">Nenhuma venda ainda.</p>'}${d.orders.map((o) => `<div class="item"><div class="g">${esc(o.product_name)} · ${brl(o.total)}</div><span class="mut">${st(o)} · ${brl(o.commission)}</span></div>`).join("")}</div>`;
-  app.querySelectorAll("[data-c]").forEach((b) => (b.onclick = () => { navigator.clipboard.writeText(b.dataset.c); toast("Link copiado"); }));
-  app.querySelectorAll("[data-j]").forEach((b) => (b.onclick = async () => { try { await api("/affiliates", { body: { store_id: b.dataset.j } }); toast("Você agora é afiliado desta loja!"); afiliado(); } catch (x) { fail(x); } }));
-}
-
-// ---------- Admin ----------
-const AD = { tab: "catalogo" };
-async function admin() {
-  if (!S.user.admin) { app.innerHTML = '<p class="c mut">Acesso restrito ao admin da plataforma.</p>'; return; }
-  const T = { catalogo: "Produtos", auto: "Automático", csv: "Importar CSV", lojas: "Lojas" };
-  app.innerHTML = `<div class="wrap"><div class="bar"><h1 style="font-size:2rem">Admin</h1><a class="btn out sm" href="#/">Ver busca</a></div><div class="tabs">${Object.entries(T).map(([k, v]) => `<button class="tab ${AD.tab === k ? "on" : ""}" data-t="${k}">${v}</button>`).join("")}</div><div id="ab"></div></div>`;
-  app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { AD.tab = b.dataset.t; admin(); }));
-  try { await { catalogo: adCatalogo, auto: adAuto, csv: adCsv, lojas: adLojas }[AD.tab]($("#ab")); } catch (e) { fail(e); }
-}
-async function adLojas(box) {
-  const d = await api("/admin");
-  box.innerHTML = `<div class="stats">${stat("Usuários", d.users)}${stat("Lojas", d.stores.length)}${stat("Afiliados", d.affiliates)}${stat("Vendas confirmadas", brl(sum(d.stores, "revenue")))}</div>${d.stores.length ? "" : '<p class="mut">Nenhuma loja criada ainda.</p>'}${d.stores.map((s) => `<div class="item"><div class="g"><a href="#/loja/${esc(s.slug)}"><b>${esc(s.name)}</b></a><br><span class="mut">${esc(s.owner_email)} · ${s.affs} afiliados · ${s.sales} vendas · ${brl(s.revenue)}</span></div><label class="row" style="font-size:.85rem">Ativa<input type="checkbox" data-s="${s.id}" ${s.active ? "checked" : ""}></label></div>`).join("")}`;
-  box.querySelectorAll("[data-s]").forEach((c) => (c.onchange = async () => { try { await api("/admin/stores/" + c.dataset.s, { method: "PUT", body: { active: c.checked } }); } catch (x) { fail(x); } }));
-}
-// --- Produtos do catálogo: lista, cadastro manual, edição e exclusão
-async function adCatalogo(box) {
-  const cache = {}; let off = 0;
-  box.innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn hero-b" id="np">+ Novo produto</button><select id="fs"><option value="">Todas as lojas</option>${SRCS.slice(1).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div><input id="fq" placeholder="Buscar pelo título…" style="margin-bottom:12px"><div id="lst"></div>`;
-  const lst = $("#lst");
-  const load = async (more) => {
-    if (!more) { off = 0; lst.innerHTML = ""; }
-    const r = await api(`/catalog/admin?source=${$("#fs").value}&q=${encodeURIComponent($("#fq").value)}&offset=${off}`);
-    lst.querySelector(".mr")?.remove();
-    r.items.forEach((p) => (cache[p.id] = p));
-    if (!more && !r.items.length) lst.innerHTML = '<p class="mut">Nenhum produto. Toque em “+ Novo produto” ou use a aba Automático.</p>';
-    lst.insertAdjacentHTML("beforeend", r.items.map((p) => `<div class="item">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : '<div class="ph"></div>'}<div class="g"><b>${esc(p.title)}</b><br><span class="pr">${p.price ? brl(p.price) : "sem preço"}</span> <span class="badge">${esc(SRCN[p.source] || p.source)}</span></div><button class="btn out sm" data-e="${p.id}">Editar</button><button class="btn ghost sm" data-d="${p.id}">🗑</button></div>`).join("") + (r.more ? '<button class="btn out full mr">Ver mais</button>' : ""));
-  };
-  lst.onclick = async (e) => {
-    const ed = e.target.closest("[data-e]"), dl = e.target.closest("[data-d]");
-    try {
-      if (e.target.closest(".mr")) { off += 30; await load(true); }
-      else if (ed) adForm(cache[ed.dataset.e], box, () => adCatalogo(box));
-      else if (dl && confirm("Excluir este produto?")) { await api("/catalog/item/" + dl.dataset.d, { method: "DELETE" }); dl.closest(".item").remove(); }
-    } catch (x) { fail(x); }
-  };
-  $("#np").onclick = () => adForm(null, box, () => adCatalogo(box));
-  $("#fs").onchange = () => load().catch(fail);
-  let tm; $("#fq").oninput = () => { clearTimeout(tm); tm = setTimeout(() => load().catch(fail), 350); };
-  await load();
-}
-function adForm(p, box, back) {
-  box.innerHTML = `<form id="af" class="form stack"><h2>${p ? "Editar produto" : "Novo produto"}</h2><label>Loja de origem<select name="source">${SRCS.slice(1).map(([k, v]) => `<option value="${k}" ${p?.source === k ? "selected" : ""}>${v}</option>`).join("")}</select></label><label>Título<input name="title" required value="${esc(p?.title)}"></label><label>Preço (R$)<input name="price" type="number" step="0.01" min="0" value="${p?.price ?? ""}"></label><label>Preço antigo (opcional)<input name="old_price" type="number" step="0.01" min="0" value="${p?.old_price ?? ""}"></label><label>Link de afiliado<input name="url" type="url" required placeholder="https://…" value="${esc(p?.url)}"></label><label>Categoria e palavras-chave (ajudam a achar o produto)<input name="category" placeholder="vestido longo festa" value="${esc(p?.category)}"></label><label>Cor<input name="color" placeholder="vermelho" value="${esc(p?.color)}"></label><div><b style="font-size:.85rem">Foto</b><div id="ip" style="margin:8px 0"></div><label class="btn out sm" style="cursor:pointer"><span id="up">Enviar foto do aparelho</span><input type="file" id="fl" accept="image/*" hidden></label><input name="image_url" id="iu" placeholder="ou cole o link da imagem" value="${esc(p?.image_url)}" style="margin-top:8px"></div><div class="row"><button class="btn hero-b">Salvar</button><button type="button" class="btn ghost" id="cn">Cancelar</button></div></form>`;
-  const prev = () => ($("#ip").innerHTML = $("#iu").value ? `<img src="${esc($("#iu").value)}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:12px">` : "");
-  prev(); $("#iu").oninput = prev; $("#cn").onclick = back;
-  $("#fl").onchange = async (e) => {
-    const f = e.target.files[0]; if (!f) return; if (f.size > 5242880) return toast("Imagem maior que 5MB", 1);
-    $("#up").textContent = "Enviando…";
-    try { $("#iu").value = (await api("/upload", { body: f })).url; prev(); } catch (x) { fail(x); }
-    $("#up").textContent = "Enviar foto do aparelho";
-  };
-  $("#af").onsubmit = async (e) => {
-    e.preventDefault(); const f = e.target;
-    try {
-      await api("/catalog/import", { body: { items: [{ source: f.source.value, external_id: p?.external_id || "m-" + Date.now(), title: f.title.value, price: f.price.value, old_price: f.old_price.value, image_url: f.image_url.value, url: f.url.value, category: f.category.value, color: f.color.value }] } });
-      toast("Produto salvo"); back();
-    } catch (x) { fail(x); }
-  };
-}
-// --- Importação automática pelas APIs da Shopee e do Mercado Livre
-async function adAuto(box) {
-  const s = await api("/admin/settings");
-  box.innerHTML = `<form id="sf2" class="form stack"><h2>Conexões</h2><p class="mut">As chaves ficam guardadas só no seu banco D1 e não voltam para a tela depois de salvas.</p>
-  <b>Shopee (API de Afiliados)</b>
-  <label>App ID<input name="shopee_app_id" value="${esc(s.shopee_app_id)}" autocomplete="off"></label>
-  <label>App Secret<input name="shopee_secret" type="password" autocomplete="off" placeholder="${s.shopee_secret_set ? "salvo — deixe vazio para manter" : "cole o secret"}"></label>
-  <label>Palavras-chave (uma por linha)<textarea name="kw_shopee" rows="4" placeholder="vestido vermelho&#10;tênis feminino">${esc(s.kw_shopee)}</textarea></label>
-  <b>Mercado Livre</b>
-  <label>Client ID<input name="ml_client_id" value="${esc(s.ml_client_id)}" autocomplete="off"></label>
-  <label>Client Secret<input name="ml_secret" type="password" autocomplete="off" placeholder="${s.ml_secret_set ? "salvo — deixe vazio para manter" : "cole o secret"}"></label>
-  <label>Seu link de afiliado (cole um link seu) ou só os parâmetros<input name="ml_params" placeholder="matt_tool=123&matt_word=seunome" value="${esc(s.ml_params)}"></label>
-  <label>Palavras-chave (uma por linha)<textarea name="kw_ml" rows="4">${esc(s.kw_ml)}</textarea></label>
-  <button class="btn hero-b">Salvar conexões</button></form>
-  <div class="form" style="margin-top:16px"><h2>Importar agora</h2><label>Páginas por palavra-chave (até 50 produtos cada)<input id="pg" type="number" min="1" max="10" value="2"></label><div class="row" style="margin-top:10px"><button class="btn hero-b" id="rs">Importar da Shopee</button><button class="btn hero-b" id="rm">Importar do Mercado Livre</button></div><pre id="log" class="log"></pre></div>`;
-  const f = $("#sf2");
-  const save = async () => { const o = {}; for (const k of ["shopee_app_id", "shopee_secret", "kw_shopee", "ml_client_id", "ml_secret", "ml_params", "kw_ml"]) o[k] = f[k].value; await api("/admin/settings", { method: "PUT", body: o }); };
-  f.onsubmit = async (e) => { e.preventDefault(); try { await save(); toast("Conexões salvas"); } catch (x) { fail(x); } };
-  const run = async (src, field, btn) => {
-    const kws = f[field].value.split("\n").map((x) => x.trim()).filter(Boolean);
-    if (!kws.length) return toast("Escreva as palavras-chave primeiro", 1);
-    const pages = Math.max(1, Math.min(10, +$("#pg").value || 2)), log = $("#log"); let total = 0;
-    log.textContent = ""; btn.disabled = true;
-    try {
-      await save();
-      outer: for (const kw of kws) for (let p = 1; p <= pages; p++) {
-        try { const r = await api("/catalog/auto", { body: { source: src, keyword: kw, page: p } }); total += r.imported; log.textContent += `✓ ${kw} · página ${p}: ${r.imported}\n`; if (!r.more) break; }
-        catch (x) { log.textContent += `✗ ${kw} · página ${p}: ${x.message}\n`; break outer; }
-      }
-      log.textContent += `Total importado: ${total}`;
-    } catch (x) { fail(x); }
-    btn.disabled = false;
-  };
-  $("#rs").onclick = (e) => run("shopee", "kw_shopee", e.target);
-  $("#rm").onclick = (e) => run("mercadolivre", "kw_ml", e.target);
-}
-// --- Importar CSV / JSON
-const ALIAS = { title: ["titulo", "título", "title", "nome", "name", "productname"], price: ["preco", "preço", "price", "pricemin"], old_price: ["preco_antigo", "preço_antigo", "old_price", "preco_de"], image_url: ["imagem", "image", "image_url", "imageurl", "foto"], url: ["link", "url", "offerlink", "link_afiliado", "producturl"], category: ["categoria", "category"], color: ["cor", "color"], external_id: ["id", "external_id", "itemid", "sku"], store_name: ["loja", "store", "shop", "shopname"] };
-const num = (v) => { let s = String(v ?? "").replace(/[^\d,.-]/g, ""); if (!s) return null; if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); const n = parseFloat(s); return isNaN(n) ? null : n; };
-function toItem(o, source) {
-  const k = {}; for (const key in o) k[key.trim().toLowerCase()] = o[key];
-  const g = (f) => { for (const a of ALIAS[f]) if (k[a] !== undefined && k[a] !== "") return k[a]; return ""; };
-  return { source, title: g("title"), price: num(g("price")), old_price: num(g("old_price")), image_url: g("image_url"), url: g("url"), category: g("category"), color: g("color"), external_id: String(g("external_id") || ""), store_name: g("store_name") };
-}
-function parseItems(txt, source) {
-  txt = txt.trim(); if (!txt) return [];
-  if (txt[0] === "[" || txt[0] === "{") { const j = JSON.parse(txt); return (Array.isArray(j) ? j : j.items || []).map((o) => toItem(o, source)); }
-  const first = txt.split("\n")[0], sep = first.includes(";") && !first.includes(",") ? ";" : ",";
-  const rows = []; let row = [], cur = "", inq = false;
-  for (let i = 0; i < txt.length; i++) {
-    const c = txt[i];
-    if (inq) { if (c === '"' && txt[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') inq = false; else cur += c; }
-    else if (c === '"') inq = true;
-    else if (c === sep) { row.push(cur); cur = ""; }
-    else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
-    else if (c !== "\r") cur += c;
-  }
-  row.push(cur); rows.push(row);
-  const hd = rows.shift();
-  return rows.filter((r) => r.some((x) => x.trim())).map((r) => { const o = {}; hd.forEach((h, i) => (o[h] = (r[i] || "").trim())); return toItem(o, source); });
-}
-async function adCsv(box) {
-  const st = await api("/catalog/stats").catch(() => []);
-  box.innerHTML = `<div class="form"><h2 style="margin-bottom:6px">Importar lista de produtos</h2><p class="mut" style="margin-bottom:12px">${SRCS.slice(1).map(([k, v]) => `${v}: ${st.find((x) => x.source === k)?.n || 0}`).join(" · ")}</p><form id="imf" class="stack"><label>Loja de origem<select id="ims">${SRCS.slice(1).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label><label>Produtos (CSV com cabeçalho, ou JSON)<textarea id="imt" rows="6" placeholder="titulo,preco,imagem,link,categoria,cor,id&#10;Vestido vermelho midi,89.90,https://site/foto.jpg,https://link-afiliado,vestido,vermelho,123"></textarea></label><button class="btn hero-b">Importar</button></form><button class="btn out sm" id="imd" style="margin-top:10px">Apagar todo o catálogo da loja selecionada</button></div>`;
-  const src = () => $("#ims").value;
-  $("#imf").onsubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const items = parseItems($("#imt").value, src()); if (!items.length) return toast("Nada para importar", 1);
-      let n = 0; for (let i = 0; i < items.length; i += 100) n += (await api("/catalog/import", { body: { items: items.slice(i, i + 100) } })).imported;
-      toast(`${n} de ${items.length} produtos importados`); $("#imt").value = "";
-    } catch (x) { fail(x); }
-  };
-  $("#imd").onclick = async () => { if (!confirm("Apagar todos os produtos desta loja do catálogo?")) return; try { await api("/catalog/source/" + src(), { method: "DELETE" }); toast("Catálogo apagado"); } catch (x) { fail(x); } };
-}
-
-// ---------- Rotas (hash, funciona no GitHub Pages sem config extra) ----------
-async function go() {
-  const [path, qs] = (location.hash.slice(1) || "/").split("?"), r = path.split("/").filter(Boolean), ref = new URLSearchParams(qs || "").get("ref");
-  document.body.classList.toggle("gpt", !r.length); header(); closeM(); app.onclick = null; document.title = "ChatShop — Busca de produtos com IA"; scrollTo(0, 0);
-  const priv = { lojista, afiliado, admin };
+async function carregarProdutos(slug, elId) {
+  const el = document.getElementById(elId);
+  // Tenta API do Worker. Se nao tiver Worker, usa produtos de exemplo.
   try {
-    if (!r.length) await home();
-    else if (r[0] === "auth") auth();
-    else if (r[0] === "plataforma") await plataforma();
-    else if (r[0] === "loja" && r[1]) await loja(r[1], ref);
-    else if (priv[r[0]]) { if (!S.user) { location.hash = "#/auth"; return; } await priv[r[0]](); }
-    else app.innerHTML = '<p class="c">Página não encontrada. <a href="#/">Voltar</a></p>';
-  } catch (e) { app.innerHTML = `<p class="c mut">${esc(e.message)}</p>`; }
+    const r = await fetch('/api/produtos?loja=' + slug);
+    if (r.ok) {
+      const d = await r.json();
+      if (d.products && d.products.length) {
+        el.innerHTML = d.products.map(p => `<div class="card-produto"><div><b>${p.name}</b><br><small>${p.description || ''}</small><br><span class="preco">R$ ${(p.price_cents/100).toFixed(2).replace('.', ',')}</span></div></div>`).join('');
+        return;
+      }
+    }
+  } catch(e) {}
+  const demo = [
+    {name:'Vestido Longo', price:'R$ 99,90', desc:'Modelo exemplo'},
+    {name:'Blusa Básica', price:'R$ 49,90', desc:'Modelo exemplo'},
+    {name:'Saia Midi', price:'R$ 79,90', desc:'Modelo exemplo'}
+  ];
+  el.innerHTML = demo.map(p => `<div class="card-produto"><div><b>${p.name}</b><br><small>${p.desc}</small><br><span class="preco">${p.price}</span></div></div>`).join('');
 }
-addEventListener("hashchange", go); go();
+
+async function criarLoja() {
+  const msg = document.getElementById('msg');
+  msg.textContent = 'Criando sua loja...';
+  const body = {
+    storeName: document.getElementById('storeName').value,
+    ownerName: document.getElementById('ownerName').value,
+    whatsapp: document.getElementById('whatsapp').value,
+    email: document.getElementById('email').value,
+    password: document.getElementById('password').value
+  };
+  if (!body.storeName || !body.ownerName || !body.email || !body.password) { msg.textContent = 'Preencha nome da loja, seu nome, email e senha.'; msg.style.color='red'; return; }
+  try {
+    const r = await fetch('/api/criar-loja', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    const d = await r.json();
+    if (!r.ok) { msg.textContent = d.error; msg.style.color='red'; return; }
+    msg.style.color='green';
+    msg.innerHTML = 'Pronto! Sua loja foi criada.<br><a href="' + d.storeUrl + '">Ver minha loja</a><br><a href="/admin.html?loja=' + d.slug + '">Entrar no meu admin</a>';
+  } catch(e) {
+    // Sem Worker, salva no navegador para testar
+    const slug = body.storeName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');
+    localStorage.setItem('chatshop_loja_' + slug, JSON.stringify(body));
+    msg.style.color='green';
+    msg.innerHTML = 'Pronto! Loja criada para teste no seu celular.<br><a href="?loja=' + slug + '">Ver minha loja</a><br><a href="/admin.html?loja=' + slug + '">Entrar no meu admin</a>';
+  }
+}
 </script>
-</body>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
 </html>
