@@ -1,21 +1,28 @@
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#fff;color:#111}
-.topo-dridalia{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #eee;gap:12px;flex-wrap:wrap}
-.logo-dridalia{font-weight:900;font-size:24px;letter-spacing:1px}
-.busca input{padding:11px 14px;border:1px solid #ddd;border-radius:999px;min-width:200px}
-.btn-criar{background:#111;color:#fff;padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:800;display:inline-block;border:0;cursor:pointer}
-.btn-criar.grande{padding:15px 26px;font-size:17px}
-.hero-dridalia{padding:28px 20px;text-align:center}
-.hero-dridalia h1{font-size:30px;margin:10px 0}
-.hero-dridalia img{max-width:100%;border-radius:16px}
-.secao{padding:0 20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:10px 20px 30px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.topo{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #eee}
+.logo{font-weight:900;font-size:24px;letter-spacing:1px}
+.btn{background:#111;color:#fff;padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:800;display:inline-block;border:0;cursor:pointer}
+.btn.grande{padding:15px 26px;font-size:17px}
+.hero{padding:28px 20px;text-align:center}
+.hero h1{font-size:32px;margin:8px 0}
+.hero-loja{padding:24px 20px 8px;text-align:center}
+.titulo-secao{padding:0 20px}
+.dica{text-align:center;color:#666;padding:0 20px}
+/* IMAGEM GRANDE ROLANDO PARA A DIREITA - IGUAL AO MODELO */
+.scroll-row{display:flex;gap:16px;overflow-x:auto;padding:10px 20px 24px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.scroll-row::-webkit-scrollbar{height:8px}
+.card-grande{min-width:82vw;max-width:420px;scroll-snap-align:start;border:1px solid #eee;border-radius:20px;overflow:hidden;flex-shrink:0;background:#fff}
+.card-grande img{width:100%;height:320px;object-fit:cover;display:block;background:#f0f0f0}
+.card-info{padding:14px}
+.preco{font-weight:900;font-size:18px}
 .card{background:#fff;border:1px solid #eee;border-radius:16px;padding:20px;margin:0 20px 20px}
-.destaque-upload{border:2px solid #111}
+.destaque{border:2px solid #111}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .box{border:1px solid #eee;border-radius:14px;padding:14px;text-align:center}
 label{display:block;margin:14px 0 6px;font-weight:700}
 input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;box-sizing:border-box;font-size:16px}
-.preview{max-width:200px;margin-top:10px;border-radius:12px;display:block}
+.preview{max-width:220px;margin-top:10px;border-radius:12px;display:block}
+.preview-bump{margin-top:14px;background:#f6f6f6;border-radius:12px;padding:12px}
 .wa{position:fixed;bottom:20px;right:20px;background:#25D366;color:#fff;padding:14px 18px;border-radius:999px;text-decoration:none;font-weight:800}
 .wrap{max-width:900px;margin:0 auto;padding:20px 16px}
 small{color:#666}
