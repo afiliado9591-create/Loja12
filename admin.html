@@ -24,53 +24,65 @@
 </style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin - ChatShop - Igual a Dridalia</title>
+<title>Admin da minha loja - ChatShop</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topo-dridalia"><b>ADMIN • CHATSHOP</b><span id="storeLabel">Sua loja</span></header>
+<header class="topo"><b>ADMIN • CHATSHOP</b><span id="storeLabel">Sua loja</span></header>
 <div class="wrap">
 
-<!-- PARTE DE CIMA IGUAL A DRIDALIA -->
+<!-- PRIMEIRA PAGINA DO ADMIN - ORDER BUMP DIRETO AQUI, SEM CLICAR EM OUTRA TELA -->
+<div class="card destaque">
+  <h2>Order Bump - editar direto aqui</h2>
+  <p>O dono edita na primeira página, sem entrar em outra tela.</p>
+  <label>Order Bump ativo?</label>
+  <select id="bumpAtivo"><option>Ativo</option><option>Desativado</option></select>
+  <label>Produto do Order Bump</label>
+  <input id="bumpProduto" placeholder="Ex: Brinco de brinde">
+  <label>Preço do Order Bump (R$)</label>
+  <input id="bumpPreco" placeholder="19,90">
+  <label>Comissão do afiliado (%)</label>
+  <input id="bumpComissao" placeholder="10">
+  <p><small>Vale sobre o valor dos produtos (sem frete) de cada venda feita pelo link de quem compartilhou.</small></p>
+  <button class="btn" onclick="salvarBump()">Salvar Order Bump</button>
+  <div id="msgBump"></div>
+  <div class="preview-bump">
+    <b>Como vai aparecer para o cliente:</b><br>
+    <span id="previewBumpTexto">Adicione também: Brinco de brinde por R$ 19,90</span>
+  </div>
+</div>
+
 <div class="card">
   <p><b>Seu perfil de afiliado está bloqueado: novas vendas não geram comissão.</b></p>
-  <p>Você ganha sobre cada venda feita pelo seu link.</p>
   <div class="grid3">
     <div class="box"><b>0</b><br><small>Cliques</small></div>
     <div class="box"><b>0</b><br><small>Vendas</small></div>
     <div class="box"><b>R$ 0,00</b><br><small>Ganhos</small></div>
-    <div class="box"><b>R$ 0,00</b><br><small>Comissões a pagar</small></div>
-    <div class="box"><b>R$ 0,00</b><br><small>A confirmar</small></div>
-    <div class="box"><b>0</b><br><small>Afiliados</small></div>
   </div>
-  <p><small>Nenhum afiliado ainda.</small></p>
 </div>
 
-<!-- UPLOAD DA LOJA - IGUAL A DRIDALIA, BEM VISIVEL -->
-<div class="card destaque-upload">
-  <h2>📸 Fotos da sua loja - UPLOAD AQUI</h2>
-  <p>É aqui que você coloca as imagens. Tudo vai para o R2.</p>
+<div class="card destaque">
+  <h2>Fotos da sua loja - UPLOAD AQUI</h2>
   <label>Logo da loja</label>
-  <input type="file" accept="image/*" onchange="mostrarFoto(this, 'previewLogo')">
+  <input type="file" accept="image/*" onchange="mostrarFoto(this,'previewLogo')">
   <img id="previewLogo" class="preview" style="display:none">
   <p><small>ou envie foto do celular (vai para o R2)</small></p>
   <label>Banner / Capa da loja</label>
-  <input type="file" accept="image/*" onchange="mostrarFoto(this, 'previewBanner')">
+  <input type="file" accept="image/*" onchange="mostrarFoto(this,'previewBanner')">
   <img id="previewBanner" class="preview" style="display:none">
   <p><small>ou envie foto do celular (vai para o R2)</small></p>
-  <button class="btn-criar" onclick="alert('Logo e banner salvos!')">Salvar logo e banner</button>
+  <button class="btn" onclick="alert('Logo e banner salvos!')">Salvar logo e banner</button>
 </div>
 
-<!-- PRODUTOS - IGUAL A DRIDALIA -->
-<div class="card destaque-upload">
+<div class="card destaque">
   <h2>Produtos - colocar foto aqui</h2>
   <label>Nome do produto</label><input id="pNome" placeholder="Ex: Vestido Longo">
   <label>Preço (R$)</label><input id="pPreco" placeholder="99,90">
-  <label>Foto do produto</label>
-  <input type="file" accept="image/*" onchange="mostrarFoto(this, 'previewProd')">
+  <label>Foto do produto - imagem grande que vai rolar para a direita na loja</label>
+  <input type="file" accept="image/*" onchange="mostrarFoto(this,'previewProd')">
   <img id="previewProd" class="preview" style="display:none">
   <p><small>ou envie foto do celular (vai para o R2)</small></p>
-  <button class="btn-criar" onclick="salvarProduto()">Salvar produto</button>
+  <button class="btn" onclick="salvarProduto()">Salvar produto</button>
   <div id="listaProdutos"></div>
 </div>
 
@@ -81,12 +93,6 @@
 </div>
 
 <div class="card">
-  <h2>Order bump atual: Comissão do afiliado (%)</h2>
-  <label>Comissão do afiliado (%)</label><input placeholder="10">
-  <p><small>Vale sobre o valor dos produtos (sem frete) de cada venda feita pelo link de quem compartilhou.</small></p>
-</div>
-
-<div class="card">
   <h2>Mercado Pago</h2>
   <label>Chave do Mercado Pago</label><input placeholder="Cole sua chave aqui">
   <h2>Frete</h2>
@@ -94,32 +100,29 @@
   <label>Tamanho do pacote (por peça)</label><input placeholder="Ex: 20 x 15 x 30 cm, 500g">
   <label>Frete fixo por cidade (opcional)</label><input placeholder="Ex: São Paulo - R$ 9,90">
   <p><small>Nas cidades abaixo vale o valor fixo. Nas demais, a Super Frete calcula.</small></p>
-  <button class="btn-criar" onclick="alert('Configurações salvas!')">Salvar configurações</button>
-</div>
-
-<div class="card">
-  <h2>Afiliados</h2>
-  <p>Seu link: <span id="linkLoja"></span></p>
-  <p><a href="/">Voltar para a loja</a></p>
+  <button class="btn" onclick="alert('Configurações salvas!')">Salvar configurações</button>
 </div>
 
 </div>
 <script>
 const slug = new URLSearchParams(location.search).get('loja') || 'sua-loja';
 document.getElementById('storeLabel').textContent = 'Loja: ' + slug;
-document.getElementById('linkLoja').textContent = location.origin + '/?loja=' + slug;
-function mostrarFoto(input, previewId){
-  const file = input.files[0]; if(!file) return;
-  const img = document.getElementById(previewId);
-  img.src = URL.createObjectURL(file); img.style.display='block';
-  // Envia para o R2 via Worker
-  const fd = new FormData(); fd.append('file', file); fd.append('loja', slug);
-  fetch('/api/upload', {method:'POST', body: fd}).then(r=>r.json()).then(d=>{ if(d.url) alert('Foto enviada para o R2!'); }).catch(()=>{});
+function mostrarFoto(input, id){
+  const f=input.files[0]; if(!f) return;
+  const img=document.getElementById(id); img.src=URL.createObjectURL(f); img.style.display='block';
+  const fd=new FormData(); fd.append('file', f); fd.append('loja', slug);
+  fetch('/api/upload',{method:'POST', body: fd}).catch(()=>{});
+}
+function salvarBump(){
+  const prod=document.getElementById('bumpProduto').value || 'Brinco de brinde';
+  const preco=document.getElementById('bumpPreco').value || '19,90';
+  document.getElementById('previewBumpTexto').textContent = 'Adicione também: ' + prod + ' por R$ ' + preco;
+  document.getElementById('msgBump').textContent = 'Order Bump salvo!';
 }
 function salvarProduto(){
-  const nome=document.getElementById('pNome').value; const preco=document.getElementById('pPreco').value;
-  if(!nome){alert('Coloque o nome do produto');return;}
-  document.getElementById('listaProdutos').innerHTML += '<p>• '+nome+' - R$ '+preco+'</p>';
+  const n=document.getElementById('pNome').value; const p=document.getElementById('pPreco').value;
+  if(!n){alert('Coloque o nome do produto');return;}
+  document.getElementById('listaProdutos').innerHTML += '<p>• '+n+' - R$ '+p+'</p>';
   document.getElementById('pNome').value=''; document.getElementById('pPreco').value='';
   alert('Produto salvo!');
 }
