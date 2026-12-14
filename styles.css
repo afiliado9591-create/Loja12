@@ -1,39 +1,54 @@
-// ChatShop - Worker
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    const path = url.pathname;
-    const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
-    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-    if (path === "/api/upload" && request.method === "POST") {
-      try {
-        const fd = await request.formData(); const file = fd.get("file"); const loja = fd.get("loja") || "geral";
-        if (!file) return json({ error: "Sem arquivo" }, 400, cors);
-        const key = `lojas/${loja}/${Date.now()}-${file.name}`;
-        if (env.R2) await env.R2.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
-        return json({ ok: true, key }, 200, cors);
-      } catch (e) { return json({ error: e.message }, 500, cors); }
-    }
-    if (path === "/api/criar-loja" && request.method === "POST") {
-      try {
-        const b = await request.json();
-        const name = (b.storeName || "").trim(); const ownerName = (b.ownerName || "").trim(); const email = (b.email || "").trim().toLowerCase(); const password = b.password || ""; const whatsapp = (b.whatsapp || "").trim();
-        if (!name || !ownerName || !email || !password) return json({ error: "Preencha nome da loja, seu nome, email e senha." }, 400, cors);
-        const slug = slugify(name);
-        if (env.DB) {
-          const exists = await env.DB.prepare("SELECT id FROM stores WHERE slug = ?").bind(slug).first();
-          if (exists) return json({ error: "Esse nome de loja ja existe." }, 400, cors);
-          const userId = crypto.randomUUID(); const storeId = crypto.randomUUID(); const passHash = await sha256(password);
-          await env.DB.prepare("INSERT INTO users (id, name, email, password_hash, whatsapp) VALUES (?,?,?,?,?)").bind(userId, ownerName, email, passHash, whatsapp).run();
-          await env.DB.prepare("INSERT INTO stores (id, owner_id, slug, name, whatsapp) VALUES (?,?,?,?,?)").bind(storeId, userId, slug, name, whatsapp).run();
-          await env.DB.prepare("INSERT INTO store_settings (store_id) VALUES (?)").bind(storeId).run();
-        }
-        return json({ ok: true, slug, storeUrl: "/?loja=" + slug }, 200, cors);
-      } catch (e) { return json({ error: e.message }, 500, cors); }
-    }
-    return fetch(request);
-  },
-};
-function json(o,s,c){ return new Response(JSON.stringify(o), {status:s, headers:{"Content-Type":"application/json", ...c}}); }
-function slugify(t){ return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40); }
-async function sha256(t){ const b=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+/* ChatShop - home do modelo enviado */
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f8f7f5;color:#1f2937}
+.topo-loja{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.menu{border:0;background:transparent;font-size:22px;cursor:pointer}
+.logo-loja{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.logo-circulo{width:40px;height:40px;border-radius:999px;background:#111827;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.nome-loja{display:flex;flex-direction:column;min-width:0}
+.nome-loja span{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize}
+.nome-loja small{font-size:11px;color:#9ca3af}
+.btn-minha-loja{background:#111827;color:#fff;text-decoration:none;font-size:12px;font-weight:700;padding:9px 12px;border-radius:999px;white-space:nowrap}
+.btn-minha-loja.grande{display:inline-block;padding:12px 18px}
+.btn-admin-top{display:flex;align-items:center;gap:4px;background:#f3f4f6;text-decoration:none;color:#111827;font-size:12px;font-weight:600;padding:9px 10px;border-radius:999px}
+.btn-admin-top span{font-size:12px}
+.sacola{border:0;background:#fdf2f8;color:#e11d48;width:40px;height:40px;border-radius:999px;position:relative;cursor:pointer;font-size:18px}
+.badge{position:absolute;top:-2px;right:-2px;background:#e11d48;color:#fff;font-size:10px;font-weight:800;width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.hero-chatshop{max-width:720px;margin:18px auto;background:#fff;border:1px solid #eee;border-radius:16px;padding:20px}
+.hero-chatshop h1{margin:0 0 4px;font-size:28px}
+.hero-chatshop p{margin:0 0 14px;color:#6b7280;font-size:13px}
+.hero-chatshop label{display:block;font-size:12px;font-weight:700;margin:10px 0 4px}
+.hero-chatshop input{width:100%;padding:11px 12px;border:1px solid #e5e7eb;border-radius:10px;font-size:14px}
+#msg{font-size:12px;color:#e11d48;margin-top:8px}
+.toogle-admin{display:flex;gap:8px;justify-content:center;padding:12px 0 4px}
+.toogle-admin button{border:1px solid #e5e7eb;background:#fff;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer}
+.dica{text-align:center;font-size:12px;color:#6b7280;padding:0 16px}
+.lista-produtos{max-width:1100px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:20px}
+/* PRODUTOS ROLAM PARA CIMA, UM ABAIXO DO OUTRO */
+.card-produto{background:#fff;border:1px solid #eee;border-radius:18px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+/* IMAGEM COMPACTA - 300px, NAO GRANDE */
+.fotos-carrossel{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:300px;background:#f3f4f6}
+.fotos-carrossel::-webkit-scrollbar{display:none}
+.fotos-carrossel img{width:100%;height:100%;object-fit:cover;flex:none;scroll-snap-align:center}
+.btn-share{position:absolute;top:12px;left:12px;width:38px;height:38px;border-radius:999px;border:2px solid #fff;background:#111827;color:#fff;cursor:pointer;z-index:2}
+.btn-ouvir{position:absolute;top:12px;right:12px;background:#e11d48;color:#fff;border:2px solid #fff;padding:8px 12px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;z-index:2}
+.dots{display:flex;gap:6px;justify-content:center;padding:10px 0 2px}
+.dot{width:6px;height:6px;border-radius:999px;background:#e5e7eb;display:block}
+.dot.ativo{width:16px;background:#e11d48}
+.info{padding:14px 16px 16px}
+.info h2{margin:0 0 12px;font-size:16px;line-height:1.3}
+.linha{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.label{font-size:11px;color:#6b7280;font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{border:1px solid #e5e7eb;background:#f9fafb;padding:4px 9px;border-radius:8px;font-size:11px;cursor:pointer}
+.chip.ativo{background:#e11d48;border-color:#e11d48;color:#fff;font-weight:700}
+.preco{font-size:20px;font-weight:800;margin:6px 0 10px}
+.acoes-cliente{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn-duvidas{background:#fdf2f8;color:#be185d;border:0;padding:11px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer}
+.btn-comprar{background:#e11d48;color:#fff;border:0;padding:11px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;width:100%}
+/* BOTOES DE EDICAO PEQUENOS - NAO GRANDES */
+.barra-admin{display:flex;flex-wrap:wrap;gap:6px;background:#111827;padding:8px}
+.barra-admin button{border:0;padding:5px 9px;border-radius:6px;font-size:10px;font-weight:800;color:#fff;cursor:pointer}
+.b-editar{background:#2563eb}.b-bump{background:#db2777}.b-chat{background:#059669}.b-promo{background:#f59e0b}.b-excluir{background:#dc2626}
+@media(min-width:640px){.lista-produtos{display:grid;grid-template-columns:1fr 1fr;align-items:start}.fotos-carrossel{height:300px}}
+@media(min-width:1024px){.lista-produtos{grid-template-columns:1fr 1fr 1fr}}
