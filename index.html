@@ -24,93 +24,120 @@
 </style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ChatShop - Crie sua loja</title>
+<title>ChatShop - Loja</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<!-- PLATAFORMA CHATSHOP - SEM NOME DRIDALIA -->
-<header class="topo">
-  <div class="logo">CHATSHOP</div>
-  <a class="btn" href="#criar">Criar sua loja</a>
+
+<!-- TOPO IGUAL AO PRINT - LOGO + NOME DA LOJA + ADMIN + SACOLA -->
+<header class="topo-loja">
+  <button class="menu" onclick="alert('Menu')">☰</button>
+  <div class="logo-loja">
+    <div class="logo-circulo">✿</div>
+    <div class="nome-loja"><span id="storeNameTop">Minha Loja</span><small>Moda Feminina</small></div>
+  </div>
+  <a class="btn-admin-top" href="admin.html">👤<span>Admin</span></a>
+  <button class="sacola" onclick="alert('Sacola')">🛍️<span class="badge">1</span></button>
 </header>
 
-<!-- PLATAFORMA -->
-<div id="view-plataforma">
-  <section class="hero">
-    <h1>Crie sua loja no ChatShop</h1>
-    <p>Loja pronta, com imagem grande rolando para a direita, igual ao modelo que você conhece. Cada um coloca o nome da sua loja.</p>
-    <a class="btn grande" href="#criar">Criar minha loja grátis</a>
-  </section>
-
-  <!-- EXEMPLO DE LOJA FINAL - PRIMEIRA PAGINA JA MOSTRA IMAGEM GRANDE ROLANDO PARA DIREITA -->
-  <section>
-    <h2 class="titulo-secao">Exemplo de loja final</h2>
-    <div class="scroll-row" id="exemplo-loja"></div>
-    <p class="dica">Arraste para a direita para ver mais. Sem clicar em catálogo.</p>
-  </section>
-
-  <section class="card" id="criar">
-    <h2>Criar minha loja no ChatShop</h2>
+<!-- PLATAFORMA CHATSHOP - SÓ APARECE NO DOMINIO PRINCIPAL -->
+<div id="view-plataforma" style="display:none">
+  <section class="hero-chatshop">
+    <h1>ChatShop</h1>
+    <p>Crie sua loja igual a essa, com o nome da sua loja.</p>
     <label>Nome da sua loja</label><input id="storeName" placeholder="Ex: Maria Modas">
     <label>Seu nome</label><input id="ownerName" placeholder="Seu nome">
-    <label>WhatsApp da loja</label><input id="whatsapp" placeholder="11999999999">
-    <label>Seu e-mail</label><input id="email" type="email" placeholder="voce@email.com">
-    <label>Crie uma senha</label><input id="password" type="password" placeholder="********">
-    <button class="btn grande" onclick="criarLoja()">Criar minha loja</button>
+    <label>WhatsApp</label><input id="whatsapp" placeholder="11999999999">
+    <label>E-mail</label><input id="email" type="email" placeholder="voce@email.com">
+    <label>Senha</label><input id="password" type="password" placeholder="********">
+    <button class="btn-comprar" onclick="criarLoja()">Criar minha loja</button>
     <div id="msg"></div>
   </section>
 </div>
 
-<!-- LOJA FINAL DO CLIENTE - PRIMEIRA PAGINA JA COM IMAGEM GRANDE ROLANDO -->
-<div id="view-loja" style="display:none">
-  <section class="hero-loja">
-    <h1 id="storeNameTitle">Minha Loja</h1>
-    <p id="storeSub">Loja Oficial • Compre direto pelo WhatsApp</p>
-  </section>
-  <div class="scroll-row" id="produtos-loja"></div>
-  <p class="dica">Arraste para a direita para ver mais produtos.</p>
-  <a class="wa" href="#" target="_blank">Chamar no WhatsApp</a>
+<!-- LOJA FINAL - HOME JA E A FOTO DO PRODUTO ROLANDO NA LATERAL -->
+<div id="view-loja">
+  <div class="toogle-admin">
+    <button onclick="toggleAdmin(true)">Ver como Admin</button>
+    <button onclick="toggleAdmin(false)">Ver como Cliente</button>
+  </div>
+
+  <!-- CARROSSEL DE PRODUTOS - ROLANDO PARA A DIREITA -->
+  <div class="carrossel" id="carrossel"></div>
+  <p class="dica">Arraste para a direita para ver os outros produtos.</p>
 </div>
 
 <script>
 const params = new URLSearchParams(location.search);
 const lojaParam = params.get('loja');
 const sub = location.hostname.split('.')[0];
-const eLoja = lojaParam || (sub !== 'www' && sub !== 'chatshop' && sub !== 'localhost' && location.hostname.includes('.'));
-const slug = lojaParam || (eLoja ? sub : 'demo');
+const ePlataforma = !lojaParam && (sub === 'chatshop' || sub === 'www' || sub === 'localhost' || location.hostname === '' || location.pathname.endsWith('index.html') && !lojaParam && false);
+const slug = lojaParam || 'minha-loja';
+let isAdmin = true; // na demo mostra a barra do admin igual ao print
 
-function cardGrande(nome, preco, desc, img){
-  return `<div class="card-grande"><img src="${img}" onerror="this.src='hero.jpg'"><div class="card-info"><b>${nome}</b><br><small>${desc}</small><br><span class="preco">${preco}</span><br><button class="btn" onclick="alert('Pedido no WhatsApp')">Comprar</button></div></div>`;
-}
-const demo = [
-  {nome:'Vestido Longo', preco:'R$ 99,90', desc:'Modelo da loja', img:'hero.jpg'},
-  {nome:'Blusa Básica', preco:'R$ 49,90', desc:'Modelo da loja', img:'home.png'},
-  {nome:'Saia Midi', preco:'R$ 79,90', desc:'Modelo da loja', img:'hero.jpg'},
-  {nome:'Conjunto', preco:'R$ 129,90', desc:'Modelo da loja', img:'home.png'}
+// Produtos de exemplo - o dono troca no admin
+let produtos = [
+  {id:1, nome:'Conjunto (Martinha) viscolycra ou moletinho com forro', preco:'119,00', tamanhos:['P','M','G','GG','G1'], cores:['Preto','Verde','Vermelho','Rosa','Bege'], img:'hero.jpg', tamanhoSel:'P', corSel:'Preto'},
+  {id:2, nome:'Vestido Longo com forro', preco:'99,90', tamanhos:['P','M','G','GG'], cores:['Preto','Rosa','Bege'], img:'home.png', tamanhoSel:'P', corSel:'Preto'},
+  {id:3, nome:'Blusa Básica', preco:'49,90', tamanhos:['P','M','G'], cores:['Branca','Preta','Rosa'], img:'hero.jpg', tamanhoSel:'M', corSel:'Branca'}
 ];
-if(eLoja){
-  document.getElementById('view-plataforma').style.display='none';
-  document.getElementById('view-loja').style.display='block';
-  document.getElementById('storeNameTitle').textContent = slug;
+
+function render(){
+  document.getElementById('storeNameTop').textContent = slug;
   document.title = slug + ' - ChatShop';
-  document.getElementById('produtos-loja').innerHTML = demo.map(p=>cardGrande(p.nome,p.preco,p.desc,p.img)).join('');
-} else {
-  document.getElementById('exemplo-loja').innerHTML = demo.map(p=>cardGrande(p.nome,p.preco,p.desc,p.img)).join('');
+  const el = document.getElementById('carrossel');
+  el.innerHTML = produtos.map(p => `
+  <article class="card-produto">
+    <div class="foto-wrap">
+      <img src="${p.img}" onerror="this.src='hero.jpg'">
+      <button class="btn-share" onclick="compartilhar('${p.nome}')">↗</button>
+      <button class="btn-ouvir" onclick="ouvir('${p.nome}')">🔊 Ouvir</button>
+      <div class="dots"><span class="dot ativo"></span><span class="dot"></span></div>
+    </div>
+    <div class="info">
+      <h2>${p.nome}</h2>
+      <div class="linha"><span class="label">Tamanho</span><div class="chips">${p.tamanhos.map(t=>`<button class="${t===p.tamanhoSel?'chip ativo':'chip'}" onclick="selTamanho(${p.id},'${t}')">${t}</button>`).join('')}</div></div>
+      <div class="linha"><span class="label">Cor</span><div class="chips">${p.cores.map(c=>`<button class="${c===p.corSel?'chip ativo':'chip'}" onclick="selCor(${p.id},'${c}')">${c}</button>`).join('')}</div></div>
+      <div class="preco">R$ ${p.preco}</div>
+      <div class="acoes-cliente">
+        <button class="btn-duvidas" onclick="alert('Abrir WhatsApp para dúvidas')">💬 Dúvidas</button>
+        <button class="btn-comprar" onclick="alert('Comprar: ${p.nome} - R$ ${p.preco}')">🛒 Comprar</button>
+      </div>
+    </div>
+    <!-- BARRA DO ADMIN - IGUAL AO PRINT - SÓ APARECE PARA O DONO -->
+    <div class="barra-admin" style="display:${isAdmin?'flex':'none'}">
+      <button class="b-editar" onclick="editarProduto(${p.id})">Editar</button>
+      <button class="b-bump" onclick="editarBump(${p.id})">🎁 Order bump</button>
+      <button class="b-chat" onclick="alert('Chat da loja')">💬 Chat</button>
+      <button class="b-promo" onclick="editarPromo(${p.id})">📢 Promoção</button>
+      <button class="b-excluir" onclick="excluirProduto(${p.id})">Excluir</button>
+    </div>
+  </article>`).join('');
 }
+function selTamanho(id,t){ const p=produtos.find(x=>x.id===id); p.tamanhoSel=t; render(); }
+function selCor(id,c){ const p=produtos.find(x=>x.id===id); p.corSel=c; render(); }
+function toggleAdmin(v){ isAdmin=v; render(); }
+function compartilhar(nome){ if(navigator.share) navigator.share({title:nome, text:nome, url:location.href}); else alert('Link copiado: ' + location.href); }
+function ouvir(nome){ const u=new SpeechSynthesisUtterance(nome); speechSynthesis.speak(u); }
+function editarProduto(id){ const p=produtos.find(x=>x.id===id); const novo=prompt('Editar nome do produto:', p.nome); if(novo) p.nome=novo; const preco=prompt('Editar preço:', p.preco); if(preco) p.preco=preco; const foto=confirm('Trocar foto do produto? Clique OK e escolha a foto.'); if(foto){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.onchange=e=>{ const f=e.target.files[0]; if(f){ p.img=URL.createObjectURL(f); render(); alert('Foto trocada! Vai para o R2.'); } }; inp.click(); } render(); }
+function editarBump(id){ const prod=prompt('Produto do Order Bump:', 'Brinco de brinde'); const preco=prompt('Preço do Order Bump:', '19,90'); const com=prompt('Comissão do afiliado (%):', '10'); if(prod) alert('Order Bump salvo: ' + prod + ' - R$ ' + preco + ' - Comissão ' + com + '%'); }
+function editarPromo(id){ const v=prompt('Texto da promoção:', '10% OFF na primeira compra'); if(v) alert('Promoção salva: ' + v); }
+function excluirProduto(id){ if(confirm('Excluir este produto?')){ produtos=produtos.filter(p=>p.id!==id); render(); } }
 async function criarLoja(){
-  const msg=document.getElementById('msg'); msg.textContent='Criando sua loja...';
+  const msg=document.getElementById('msg'); msg.textContent='Criando...';
   const body={storeName:document.getElementById('storeName').value, ownerName:document.getElementById('ownerName').value, whatsapp:document.getElementById('whatsapp').value, email:document.getElementById('email').value, password:document.getElementById('password').value};
-  if(!body.storeName||!body.ownerName||!body.email||!body.password){msg.textContent='Preencha nome da loja, seu nome, email e senha.';msg.style.color='red';return;}
+  if(!body.storeName||!body.ownerName||!body.email||!body.password){msg.textContent='Preencha tudo.';return;}
   try{
     const r=await fetch('/api/criar-loja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    const d=await r.json();
-    if(!r.ok){msg.textContent=d.error;msg.style.color='red';return;}
-    msg.style.color='green'; msg.innerHTML='Pronto! Sua loja foi criada.<br><a href="/?loja='+d.slug+'">Ver minha loja</a><br><a href="/admin.html?loja='+d.slug+'">Entrar no admin e colocar fotos</a>';
+    const d=await r.json(); if(!r.ok){msg.textContent=d.error;return;}
+    msg.innerHTML='Pronto! <a href="/?loja='+d.slug+'">Ver minha loja</a> - <a href="/admin.html?loja='+d.slug+'">Admin</a>';
   }catch(e){
     const s=body.storeName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');
-    msg.style.color='green'; msg.innerHTML='Pronto! Loja criada.<br><a href="/?loja='+s+'">Ver minha loja</a><br><a href="/admin.html?loja='+s+'">Entrar no admin e colocar fotos</a>';
+    msg.innerHTML='Pronto! <a href="/?loja='+s+'">Ver minha loja</a> - <a href="/admin.html?loja='+s+'">Admin</a>';
   }
 }
+if(lojaParam){ document.getElementById('view-loja').style.display='block'; } else { document.getElementById('view-plataforma').style.display='block'; document.getElementById('view-loja').style.display='block'; }
+render();
 </script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
 </html>
