@@ -1,17 +1,25 @@
-// ChatShop SaaS - Worker
-// MANTENHA os bindings que voce ja tem no Cloudflare (DB, R2)
-// Se o seu Worker atual ja tem DB e R2, nao troque os nomes.
-// Este Worker serve: plataforma, loja do cliente, admin e API criar loja.
-
+// ChatShop igual a Dridalia - Worker
+// Mantem seus bindings DB e R2. Nao troque os nomes.
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
-    const host = url.hostname.toLowerCase();
     const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
 
-    // API criar loja - usa D1 se existir, senao retorna erro amigavel
+    // UPLOAD DE IMAGEM -> R2
+    if (path === "/api/upload" && request.method === "POST") {
+      try {
+        const fd = await request.formData();
+        const file = fd.get("file");
+        const loja = fd.get("loja") || "geral";
+        if (!file) return json({ error: "Sem arquivo" }, 400, cors);
+        const key = `lojas/${loja}/${Date.now()}-${file.name}`;
+        if (env.R2) await env.R2.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
+        return json({ ok: true, key, url: "/r2/" + key }, 200, cors);
+      } catch (e) { return json({ error: e.message }, 500, cors); }
+    }
+
     if (path === "/api/criar-loja" && request.method === "POST") {
       try {
         const b = await request.json();
@@ -24,18 +32,15 @@ export default {
         const slug = slugify(name);
         if (env.DB) {
           const exists = await env.DB.prepare("SELECT id FROM stores WHERE slug = ?").bind(slug).first();
-          if (exists) return json({ error: "Esse nome de loja ja existe. Tente outro." }, 400, cors);
-          const userId = crypto.randomUUID();
-          const storeId = crypto.randomUUID();
+          if (exists) return json({ error: "Esse nome de loja ja existe." }, 400, cors);
+          const userId = crypto.randomUUID(); const storeId = crypto.randomUUID();
           const passHash = await sha256(password);
           await env.DB.prepare("INSERT INTO users (id, name, email, password_hash, whatsapp) VALUES (?,?,?,?,?)").bind(userId, ownerName, email, passHash, whatsapp).run();
           await env.DB.prepare("INSERT INTO stores (id, owner_id, slug, name, whatsapp) VALUES (?,?,?,?,?)").bind(storeId, userId, slug, name, whatsapp).run();
           await env.DB.prepare("INSERT INTO store_settings (store_id) VALUES (?)").bind(storeId).run();
         }
-        const baseHost = host.replace(/^www\./, "");
-        const storeUrl = `https://${slug}.${baseHost}/?loja=${slug}`;
-        return json({ ok: true, slug, storeUrl }, 200, cors);
-      } catch (e) { return json({ error: "Erro: " + e.message }, 500, cors); }
+        return json({ ok: true, slug, storeUrl: "/?loja=" + slug }, 200, cors);
+      } catch (e) { return json({ error: e.message }, 500, cors); }
     }
 
     if (path === "/api/produtos") {
@@ -48,12 +53,9 @@ export default {
       }
       return json({ products: [] }, 200, cors);
     }
-
-    // Se nao for API, deixa o Pages/GitHub servir o arquivo (index.html, admin.html, styles.css)
-    // Se voce usa Worker com Assets, troque a linha abaixo por: return env.ASSETS.fetch(request);
     return fetch(request);
   },
 };
-function json(o, s, c) { return new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", ...c } }); }
-function slugify(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40); }
-async function sha256(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+function json(o,s,c){ return new Response(JSON.stringify(o), {status:s, headers:{"Content-Type":"application/json", ...c}}); }
+function slugify(t){ return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40); }
+async function sha256(t){ const b=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
