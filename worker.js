@@ -1,4 +1,4 @@
-// ChatShop - Worker - sem nome Dridalia no codigo da plataforma
+// ChatShop - Worker
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -7,8 +7,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
     if (path === "/api/upload" && request.method === "POST") {
       try {
-        const fd = await request.formData();
-        const file = fd.get("file"); const loja = fd.get("loja") || "geral";
+        const fd = await request.formData(); const file = fd.get("file"); const loja = fd.get("loja") || "geral";
         if (!file) return json({ error: "Sem arquivo" }, 400, cors);
         const key = `lojas/${loja}/${Date.now()}-${file.name}`;
         if (env.R2) await env.R2.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
@@ -31,16 +30,6 @@ export default {
         }
         return json({ ok: true, slug, storeUrl: "/?loja=" + slug }, 200, cors);
       } catch (e) { return json({ error: e.message }, 500, cors); }
-    }
-    if (path === "/api/produtos") {
-      const slug = url.searchParams.get("loja") || "demo";
-      if (env.DB) {
-        try {
-          const { results } = await env.DB.prepare("SELECT id, name, price_cents, description, image_key FROM products WHERE store_id IN (SELECT id FROM stores WHERE slug = ?) AND active = 1 ORDER BY created_at DESC").bind(slug).all();
-          return json({ products: results || [] }, 200, cors);
-        } catch (e) {}
-      }
-      return json({ products: [] }, 200, cors);
     }
     return fetch(request);
   },
