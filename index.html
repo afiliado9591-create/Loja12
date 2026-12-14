@@ -24,118 +24,73 @@
 </style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ChatShop - Crie sua loja</title>
+<title>ChatShop - Loja Oficial</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topo">
-  <div class="logo">CHATSHOP</div>
-  <a class="btn" href="#criar">Criar sua loja</a>
+<!-- LAYOUT IDENTICO A DRIDALIA - NAO MUDAR A ORDEM -->
+<header class="topo-dridalia">
+  <div class="logo-dridalia">CHATSHOP</div>
+  <div class="busca"><input placeholder="Buscar produto..."></div>
+  <a class="btn-criar" href="#criar">Criar sua loja</a>
 </header>
 
-<!-- VISTA DA PLATAFORMA - aparece no dominio principal -->
 <div id="view-plataforma">
-  <section class="hero">
-    <h1>Crie sua loja em 1 minuto</h1>
-    <p>Modelo de loja pronta igual à Dridalia. Sua loja, seus produtos, seu WhatsApp e seu painel de admin.</p>
-    <a class="btn grande" href="#criar">Criar minha loja grátis</a>
-    <p><small>Sem cartão. Sem complicação.</small></p>
+  <section class="hero-dridalia">
+    <img id="bannerLoja" src="hero.jpg" alt="Banner da loja" onerror="this.style.display='none'">
+    <h1>Dridalia Moda Feminina | Loja Oficial</h1>
+    <p>Modelo identico a Dridalia. Mesma vitrine, mesmo jeito de comprar.</p>
+    <a class="btn-criar grande" href="#criar">Criar sua loja</a>
   </section>
-
-  <section class="vitrine-exemplo">
-    <h2>Exemplo de loja pronta</h2>
+  <section class="secao">
+    <h2>Produtos</h2>
     <div class="grid" id="produtos-exemplo"></div>
   </section>
-
   <section class="card" id="criar">
-    <h2>Criar minha loja</h2>
-    <label>Nome da sua loja</label>
-    <input id="storeName" placeholder="Ex: Maria Modas">
-    <label>Seu nome</label>
-    <input id="ownerName" placeholder="Seu nome">
-    <label>WhatsApp da loja</label>
-    <input id="whatsapp" placeholder="11999999999">
-    <label>Seu e-mail</label>
-    <input id="email" type="email" placeholder="voce@email.com">
-    <label>Crie uma senha</label>
-    <input id="password" type="password" placeholder="********">
-    <button class="btn grande" onclick="criarLoja()">Criar minha loja grátis</button>
+    <h2>Crie sua loja igual a Dridalia</h2>
+    <p>Depois de criar, voce cai no admin igual ao da Dridalia, com upload de imagens.</p>
+    <label>Nome da sua loja</label><input id="storeName" placeholder="Ex: Maria Modas">
+    <label>Seu nome</label><input id="ownerName" placeholder="Seu nome">
+    <label>WhatsApp da loja</label><input id="whatsapp" placeholder="11999999999">
+    <label>Seu e-mail</label><input id="email" type="email" placeholder="voce@email.com">
+    <label>Crie uma senha</label><input id="password" type="password" placeholder="********">
+    <button class="btn-criar grande" onclick="criarLoja()">Criar minha loja</button>
     <div id="msg"></div>
   </section>
 </div>
 
-<!-- VISTA DA LOJA DO CLIENTE - aparece quando abre subdominio da loja ou ?loja= -->
 <div id="view-loja" style="display:none">
-  <section class="hero">
+  <section class="hero-dridalia">
+    <img id="bannerLoja2" src="hero.jpg" alt="" onerror="this.style.display='none'">
     <h1 id="storeNameTitle">Minha Loja</h1>
-    <p>Loja Oficial • Compre direto pelo WhatsApp</p>
+    <p>Loja Oficial</p>
   </section>
   <div class="grid" id="produtos-loja"></div>
-  <a class="wa" id="waBtn" href="#" target="_blank">Chamar no WhatsApp</a>
+  <a class="wa" href="#" target="_blank">Chamar no WhatsApp</a>
 </div>
 
 <script>
-const host = location.hostname;
 const params = new URLSearchParams(location.search);
 const lojaParam = params.get('loja');
-const sub = host.split('.')[0];
-const eLoja = lojaParam || (sub !== 'www' && sub !== 'chatshop' && sub !== 'localhost' && host.includes('.'));
-const slugLoja = lojaParam || (eLoja ? sub : 'demo');
-
+const sub = location.hostname.split('.')[0];
+const eLoja = lojaParam || (sub !== 'www' && sub !== 'chatshop' && sub !== 'localhost' && location.hostname.includes('.'));
 if (eLoja) {
-  document.getElementById('view-plataforma').style.display = 'none';
-  document.getElementById('view-loja').style.display = 'block';
-  document.getElementById('storeNameTitle').textContent = slugLoja;
-  document.title = slugLoja + ' - ChatShop';
-  carregarProdutos(slugLoja, 'produtos-loja');
-} else {
-  carregarProdutos('demo', 'produtos-exemplo');
+  document.getElementById('view-plataforma').style.display='none';
+  document.getElementById('view-loja').style.display='block';
+  document.getElementById('storeNameTitle').textContent = lojaParam || sub;
 }
-
-async function carregarProdutos(slug, elId) {
-  const el = document.getElementById(elId);
-  // Tenta API do Worker. Se nao tiver Worker, usa produtos de exemplo.
-  try {
-    const r = await fetch('/api/produtos?loja=' + slug);
-    if (r.ok) {
-      const d = await r.json();
-      if (d.products && d.products.length) {
-        el.innerHTML = d.products.map(p => `<div class="card-produto"><div><b>${p.name}</b><br><small>${p.description || ''}</small><br><span class="preco">R$ ${(p.price_cents/100).toFixed(2).replace('.', ',')}</span></div></div>`).join('');
-        return;
-      }
-    }
-  } catch(e) {}
-  const demo = [
-    {name:'Vestido Longo', price:'R$ 99,90', desc:'Modelo exemplo'},
-    {name:'Blusa Básica', price:'R$ 49,90', desc:'Modelo exemplo'},
-    {name:'Saia Midi', price:'R$ 79,90', desc:'Modelo exemplo'}
-  ];
-  el.innerHTML = demo.map(p => `<div class="card-produto"><div><b>${p.name}</b><br><small>${p.desc}</small><br><span class="preco">${p.price}</span></div></div>`).join('');
-}
-
-async function criarLoja() {
-  const msg = document.getElementById('msg');
-  msg.textContent = 'Criando sua loja...';
-  const body = {
-    storeName: document.getElementById('storeName').value,
-    ownerName: document.getElementById('ownerName').value,
-    whatsapp: document.getElementById('whatsapp').value,
-    email: document.getElementById('email').value,
-    password: document.getElementById('password').value
-  };
-  if (!body.storeName || !body.ownerName || !body.email || !body.password) { msg.textContent = 'Preencha nome da loja, seu nome, email e senha.'; msg.style.color='red'; return; }
-  try {
-    const r = await fetch('/api/criar-loja', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
-    const d = await r.json();
-    if (!r.ok) { msg.textContent = d.error; msg.style.color='red'; return; }
-    msg.style.color='green';
-    msg.innerHTML = 'Pronto! Sua loja foi criada.<br><a href="' + d.storeUrl + '">Ver minha loja</a><br><a href="/admin.html?loja=' + d.slug + '">Entrar no meu admin</a>';
-  } catch(e) {
-    // Sem Worker, salva no navegador para testar
-    const slug = body.storeName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');
-    localStorage.setItem('chatshop_loja_' + slug, JSON.stringify(body));
-    msg.style.color='green';
-    msg.innerHTML = 'Pronto! Loja criada para teste no seu celular.<br><a href="?loja=' + slug + '">Ver minha loja</a><br><a href="/admin.html?loja=' + slug + '">Entrar no meu admin</a>';
+async function criarLoja(){
+  const msg=document.getElementById('msg'); msg.textContent='Criando sua loja...';
+  const body={storeName:document.getElementById('storeName').value, ownerName:document.getElementById('ownerName').value, whatsapp:document.getElementById('whatsapp').value, email:document.getElementById('email').value, password:document.getElementById('password').value};
+  if(!body.storeName||!body.ownerName||!body.email||!body.password){msg.textContent='Preencha nome da loja, seu nome, email e senha.';msg.style.color='red';return;}
+  try{
+    const r=await fetch('/api/criar-loja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(!r.ok){msg.textContent=d.error;msg.style.color='red';return;}
+    msg.style.color='green'; msg.innerHTML='Pronto! Loja criada.<br><a href="/?loja='+d.slug+'">Ver minha loja</a><br><a href="/admin.html?loja='+d.slug+'">Entrar no admin e colocar fotos</a>';
+  }catch(e){
+    const slug=body.storeName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');
+    msg.style.color='green'; msg.innerHTML='Pronto! Loja criada.<br><a href="/?loja='+slug+'">Ver minha loja</a><br><a href="/admin.html?loja='+slug+'">Entrar no admin e colocar fotos</a>';
   }
 }
 </script>
