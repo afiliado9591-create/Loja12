@@ -1,10 +1,13 @@
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#fff;color:#111}
-.topo-loja{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff;z-index:10}
+.topo-loja{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff;z-index:10;flex-wrap:wrap}
 .menu{font-size:24px;background:none;border:0}
 .logo-loja{display:flex;align-items:center;gap:10px;flex:1}
 .logo-circulo{width:44px;height:44px;border-radius:50%;background:#fff0f0;color:#e11d48;display:flex;align-items:center;justify-content:center;font-size:26px;border:1px solid #fda4af}
 .nome-loja{font-weight:900;font-size:19px;line-height:1.1;display:flex;flex-direction:column}
 .nome-loja small{font-weight:600;color:#333;font-size:14px}
+/* BOTAO MINHA LOJA */
+.btn-minha-loja{background:#0f172a;color:#fff;padding:11px 16px;border-radius:999px;text-decoration:none;font-weight:800;font-size:14px;display:inline-block;white-space:nowrap}
+.btn-minha-loja.grande{padding:15px 26px;font-size:17px}
 .btn-admin-top{background:#f8f8f8;border-radius:999px;padding:8px 14px;text-decoration:none;color:#111;font-weight:700;display:flex;flex-direction:column;align-items:center;font-size:12px}
 .sacola{position:relative;background:#fff0f0;border:0;border-radius:50%;width:44px;height:44px;font-size:20px}
 .badge{position:absolute;top:-4px;right:-4px;background:#e11d48;color:#fff;width:20px;height:20px;border-radius:50%;font-size:12px;display:flex;align-items:center;justify-content:center}
@@ -13,9 +16,7 @@ body{font-family:system-ui,Arial,sans-serif;margin:0;background:#fff;color:#111}
 .hero-chatshop{padding:20px;text-align:center}
 .hero-chatshop input{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin:6px 0;box-sizing:border-box}
 .dica{text-align:center;color:#666;padding:0 16px 12px}
-/* PRODUTOS ROLAM PARA CIMA - LISTA VERTICAL */
 .lista-produtos{display:flex;flex-direction:column;gap:24px;padding:0 0 30px}
-/* CADA CARTAO TEM SUAS FOTOS ROLANDO PARA O LADO */
 .card-produto{background:#fff;border-bottom:1px solid #eee}
 .fotos-carrossel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;position:relative}
 .fotos-carrossel img{min-width:100%;width:100%;height:520px;object-fit:cover;display:block;background:#f0f0f0;scroll-snap-align:start;flex-shrink:0}
