@@ -29,22 +29,20 @@
 </head>
 <body>
 
-<!-- TOPO IGUAL AO PRINT - LOGO + NOME DA LOJA + ADMIN + SACOLA -->
 <header class="topo-loja">
-  <button class="menu" onclick="alert('Menu')">☰</button>
+  <button class="menu">☰</button>
   <div class="logo-loja">
     <div class="logo-circulo">✿</div>
     <div class="nome-loja"><span id="storeNameTop">Minha Loja</span><small>Moda Feminina</small></div>
   </div>
   <a class="btn-admin-top" href="admin.html">👤<span>Admin</span></a>
-  <button class="sacola" onclick="alert('Sacola')">🛍️<span class="badge">1</span></button>
+  <button class="sacola">🛍️<span class="badge">1</span></button>
 </header>
 
-<!-- PLATAFORMA CHATSHOP - SÓ APARECE NO DOMINIO PRINCIPAL -->
 <div id="view-plataforma" style="display:none">
   <section class="hero-chatshop">
     <h1>ChatShop</h1>
-    <p>Crie sua loja igual a essa, com o nome da sua loja.</p>
+    <p>Crie sua loja com o nome da sua loja.</p>
     <label>Nome da sua loja</label><input id="storeName" placeholder="Ex: Maria Modas">
     <label>Seu nome</label><input id="ownerName" placeholder="Seu nome">
     <label>WhatsApp</label><input id="whatsapp" placeholder="11999999999">
@@ -55,73 +53,75 @@
   </section>
 </div>
 
-<!-- LOJA FINAL - HOME JA E A FOTO DO PRODUTO ROLANDO NA LATERAL -->
 <div id="view-loja">
   <div class="toogle-admin">
     <button onclick="toggleAdmin(true)">Ver como Admin</button>
     <button onclick="toggleAdmin(false)">Ver como Cliente</button>
   </div>
+  <p class="dica">Role para cima para ver os produtos. Dentro de cada produto, arraste a foto para o lado.</p>
 
-  <!-- CARROSSEL DE PRODUTOS - ROLANDO PARA A DIREITA -->
-  <div class="carrossel" id="carrossel"></div>
-  <p class="dica">Arraste para a direita para ver os outros produtos.</p>
+  <!-- PRODUTOS ROLAM PARA CIMA - LISTA VERTICAL -->
+  <div class="lista-produtos" id="lista"></div>
 </div>
 
 <script>
 const params = new URLSearchParams(location.search);
 const lojaParam = params.get('loja');
-const sub = location.hostname.split('.')[0];
-const ePlataforma = !lojaParam && (sub === 'chatshop' || sub === 'www' || sub === 'localhost' || location.hostname === '' || location.pathname.endsWith('index.html') && !lojaParam && false);
 const slug = lojaParam || 'minha-loja';
-let isAdmin = true; // na demo mostra a barra do admin igual ao print
+let isAdmin = true;
 
-// Produtos de exemplo - o dono troca no admin
 let produtos = [
-  {id:1, nome:'Conjunto (Martinha) viscolycra ou moletinho com forro', preco:'119,00', tamanhos:['P','M','G','GG','G1'], cores:['Preto','Verde','Vermelho','Rosa','Bege'], img:'hero.jpg', tamanhoSel:'P', corSel:'Preto'},
-  {id:2, nome:'Vestido Longo com forro', preco:'99,90', tamanhos:['P','M','G','GG'], cores:['Preto','Rosa','Bege'], img:'home.png', tamanhoSel:'P', corSel:'Preto'},
-  {id:3, nome:'Blusa Básica', preco:'49,90', tamanhos:['P','M','G'], cores:['Branca','Preta','Rosa'], img:'hero.jpg', tamanhoSel:'M', corSel:'Branca'}
+  {id:1, nome:'Conjunto (Martinha) viscolycra ou moletinho com forro', preco:'119,00', tamanhos:['P','M','G','GG','G1'], cores:['Preto','Verde','Vermelho','Rosa','Bege'], imgs:['hero.jpg','home.png','hero.jpg'], tamanhoSel:'P', corSel:'Preto', fotoAtiva:0},
+  {id:2, nome:'Vestido Longo com forro', preco:'99,90', tamanhos:['P','M','G','GG'], cores:['Preto','Rosa','Bege'], imgs:['home.png','hero.jpg'], tamanhoSel:'P', corSel:'Preto', fotoAtiva:0},
+  {id:3, nome:'Blusa Básica', preco:'49,90', tamanhos:['P','M','G'], cores:['Branca','Preta','Rosa'], imgs:['hero.jpg','home.png','hero.jpg','home.png'], tamanhoSel:'M', corSel:'Branca', fotoAtiva:0}
 ];
 
 function render(){
   document.getElementById('storeNameTop').textContent = slug;
   document.title = slug + ' - ChatShop';
-  const el = document.getElementById('carrossel');
+  const el = document.getElementById('lista');
   el.innerHTML = produtos.map(p => `
   <article class="card-produto">
-    <div class="foto-wrap">
-      <img src="${p.img}" onerror="this.src='hero.jpg'">
+    <!-- FOTOS DO PRODUTO ROLAM PARA O LADO DENTRO DO CARTAO -->
+    <div class="fotos-carrossel" onscroll="atualizarDots(this, ${p.id})">
+      ${p.imgs.map((img,i)=>`<img src="${img}" onerror="this.src='hero.jpg'" alt="">`).join('')}
       <button class="btn-share" onclick="compartilhar('${p.nome}')">↗</button>
       <button class="btn-ouvir" onclick="ouvir('${p.nome}')">🔊 Ouvir</button>
-      <div class="dots"><span class="dot ativo"></span><span class="dot"></span></div>
     </div>
+    <div class="dots" id="dots-${p.id}">${p.imgs.map((_,i)=>`<span class="dot ${i===p.fotoAtiva?'ativo':''}"></span>`).join('')}</div>
     <div class="info">
       <h2>${p.nome}</h2>
       <div class="linha"><span class="label">Tamanho</span><div class="chips">${p.tamanhos.map(t=>`<button class="${t===p.tamanhoSel?'chip ativo':'chip'}" onclick="selTamanho(${p.id},'${t}')">${t}</button>`).join('')}</div></div>
       <div class="linha"><span class="label">Cor</span><div class="chips">${p.cores.map(c=>`<button class="${c===p.corSel?'chip ativo':'chip'}" onclick="selCor(${p.id},'${c}')">${c}</button>`).join('')}</div></div>
       <div class="preco">R$ ${p.preco}</div>
       <div class="acoes-cliente">
-        <button class="btn-duvidas" onclick="alert('Abrir WhatsApp para dúvidas')">💬 Dúvidas</button>
-        <button class="btn-comprar" onclick="alert('Comprar: ${p.nome} - R$ ${p.preco}')">🛒 Comprar</button>
+        <button class="btn-duvidas" onclick="alert('WhatsApp')">💬 Dúvidas</button>
+        <button class="btn-comprar" onclick="alert('Comprar: ${p.nome}')">🛒 Comprar</button>
       </div>
     </div>
-    <!-- BARRA DO ADMIN - IGUAL AO PRINT - SÓ APARECE PARA O DONO -->
     <div class="barra-admin" style="display:${isAdmin?'flex':'none'}">
       <button class="b-editar" onclick="editarProduto(${p.id})">Editar</button>
       <button class="b-bump" onclick="editarBump(${p.id})">🎁 Order bump</button>
-      <button class="b-chat" onclick="alert('Chat da loja')">💬 Chat</button>
+      <button class="b-chat" onclick="alert('Chat')">💬 Chat</button>
       <button class="b-promo" onclick="editarPromo(${p.id})">📢 Promoção</button>
       <button class="b-excluir" onclick="excluirProduto(${p.id})">Excluir</button>
     </div>
   </article>`).join('');
 }
+function atualizarDots(el, id){
+  const idx = Math.round(el.scrollLeft / el.clientWidth);
+  const dots = document.getElementById('dots-'+id);
+  if(!dots) return;
+  dots.querySelectorAll('.dot').forEach((d,i)=> d.classList.toggle('ativo', i===idx));
+}
 function selTamanho(id,t){ const p=produtos.find(x=>x.id===id); p.tamanhoSel=t; render(); }
 function selCor(id,c){ const p=produtos.find(x=>x.id===id); p.corSel=c; render(); }
 function toggleAdmin(v){ isAdmin=v; render(); }
-function compartilhar(nome){ if(navigator.share) navigator.share({title:nome, text:nome, url:location.href}); else alert('Link copiado: ' + location.href); }
-function ouvir(nome){ const u=new SpeechSynthesisUtterance(nome); speechSynthesis.speak(u); }
-function editarProduto(id){ const p=produtos.find(x=>x.id===id); const novo=prompt('Editar nome do produto:', p.nome); if(novo) p.nome=novo; const preco=prompt('Editar preço:', p.preco); if(preco) p.preco=preco; const foto=confirm('Trocar foto do produto? Clique OK e escolha a foto.'); if(foto){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.onchange=e=>{ const f=e.target.files[0]; if(f){ p.img=URL.createObjectURL(f); render(); alert('Foto trocada! Vai para o R2.'); } }; inp.click(); } render(); }
-function editarBump(id){ const prod=prompt('Produto do Order Bump:', 'Brinco de brinde'); const preco=prompt('Preço do Order Bump:', '19,90'); const com=prompt('Comissão do afiliado (%):', '10'); if(prod) alert('Order Bump salvo: ' + prod + ' - R$ ' + preco + ' - Comissão ' + com + '%'); }
-function editarPromo(id){ const v=prompt('Texto da promoção:', '10% OFF na primeira compra'); if(v) alert('Promoção salva: ' + v); }
+function compartilhar(nome){ if(navigator.share) navigator.share({title:nome, text:nome, url:location.href}); else alert('Link copiado'); }
+function ouvir(nome){ speechSynthesis.speak(new SpeechSynthesisUtterance(nome)); }
+function editarProduto(id){ const p=produtos.find(x=>x.id===id); const novo=prompt('Editar nome:', p.nome); if(novo) p.nome=novo; const preco=prompt('Editar preço:', p.preco); if(preco) p.preco=preco; if(confirm('Trocar fotos do produto?')){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.multiple=true; inp.onchange=e=>{ const files=[...e.target.files]; if(files.length){ p.imgs=files.map(f=>URL.createObjectURL(f)); render(); alert('Fotos trocadas! Vão para o R2.'); } }; inp.click(); } render(); }
+function editarBump(id){ const prod=prompt('Produto do Order Bump:', 'Brinco de brinde'); const preco=prompt('Preço:', '19,90'); const com=prompt('Comissão (%):', '10'); if(prod) alert('Order Bump salvo: '+prod+' - R$ '+preco); }
+function editarPromo(id){ const v=prompt('Texto da promoção:', '10% OFF'); if(v) alert('Promoção salva: '+v); }
 function excluirProduto(id){ if(confirm('Excluir este produto?')){ produtos=produtos.filter(p=>p.id!==id); render(); } }
 async function criarLoja(){
   const msg=document.getElementById('msg'); msg.textContent='Criando...';
@@ -136,7 +136,7 @@ async function criarLoja(){
     msg.innerHTML='Pronto! <a href="/?loja='+s+'">Ver minha loja</a> - <a href="/admin.html?loja='+s+'">Admin</a>';
   }
 }
-if(lojaParam){ document.getElementById('view-loja').style.display='block'; } else { document.getElementById('view-plataforma').style.display='block'; document.getElementById('view-loja').style.display='block'; }
+if(!lojaParam){ document.getElementById('view-plataforma').style.display='block'; }
 render();
 </script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
