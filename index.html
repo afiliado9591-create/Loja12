@@ -149,8 +149,8 @@
     <p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:10px">Sem cartão. Você cria, testa e só depois decide.</p>
   </section>
 
-  <!-- ADMIN DA PLATAFORMA CHATSHOP - CONECTAR MERCADO PAGO DA PLATAFORMA -->
-  <section style="max-width:520px;margin:14px auto;padding:14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:16px;text-align:center">
+  <!-- ADMIN DA PLATAFORMA CHATSHOP - ESCONDIDO DO PUBLICO - SO APARECE PARA ADMIN PRINCIPAL LOGADO -->
+  <section id="areaAdminPlataforma" style="display:none;max-width:520px;margin:14px auto;padding:14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:16px;text-align:center">
     <b style="font-size:14px">Admin do ChatShop</b>
     <p style="font-size:12px;color:#1e40af;line-height:1.5;margin:6px 0 6px">Conectar a conta do Mercado Pago da plataforma ChatShop para receber da plataforma.</p>
     <p id="adminPrincipalPlat" style="font-size:12px;color:#111827;font-weight:800;margin:0 0 4px">Administrador principal: nao definido</p>
@@ -351,6 +351,10 @@
     </div>
     <!-- PAINEL - LOJAS / USUARIOS -->
     <div id="painelAdminPrincipal" style="display:none">
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px;margin-bottom:12px;text-align:center">
+        <p id="statusMPPlataformaPainel" style="font-size:12px;color:#065f46;font-weight:700;margin:0 0 8px">Plataforma ainda nao conectada.</p>
+        <button onclick="abrirMPPlataforma()" style="background:#009ee3;color:#fff;border:0;padding:11px 16px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Integrar ChatShop com Mercado Pago →</button>
+      </div>
       <div style="display:flex;gap:8px;margin-bottom:10px">
         <button id="tabLojasAdmin" onclick="trocarAbaAdminPrinc('lojas')" style="flex:1;background:#111827;color:#fff;border:0;padding:10px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Lojas</button>
         <button id="tabUsuariosAdmin" onclick="trocarAbaAdminPrinc('usuarios')" style="flex:1;background:#f3f4f6;border:0;padding:10px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Usuarios</button>
@@ -963,6 +967,7 @@ function loginAdminPrincipal(){
 }
 function sairAdminPrincipal(){
   localStorage.removeItem('chatshop_admin_principal_logado');
+  const areaPlat2 = document.getElementById('areaAdminPlataforma'); if(areaPlat2) areaPlat2.style.display='none';
   document.getElementById('loginAdminPrincipal').style.display='block';
   document.getElementById('painelAdminPrincipal').style.display='none';
 }
@@ -1026,6 +1031,8 @@ function carregarPainelAdmin(){
 function getMPPlataforma(){ try{ return JSON.parse(localStorage.getItem('chatshop_platform_mp')||'null'); }catch(e){ return null; } }
 function atualizarStatusMPPlataforma(){
   atualizarAdminPrincipal();
+  const mp2 = getMPPlataforma();
+  const elP = document.getElementById('statusMPPlataformaPainel'); if(elP) elP.textContent = (mp2 && mp2.token) ? 'Plataforma conectada no Mercado Pago. Pix: ' + (mp2.pix||'') : 'Plataforma ainda nao conectada.';
   const mp = getMPPlataforma();
   const el = document.getElementById('statusMPPlataforma'); if(el) el.textContent = (mp && mp.token) ? 'Plataforma conectada no Mercado Pago. Pix: ' + (mp.pix||'') : 'Plataforma ainda nao conectada.';
   const el2 = document.getElementById('statusMPPlataformaModal'); if(el2 && mp && mp.token) el2.textContent = 'Conectado.';
@@ -1403,6 +1410,15 @@ function fazerLoginPlataforma(){
     }
   }
   if(!achou) return alert('Nao achei loja com esse e-mail e senha. Se ainda nao tem loja, toque em Criar Loja.');
+  // ADMIN PRINCIPAL - SE FOR O EMAIL DO ADMIN PRINCIPAL, CAI DIRETO NO PAINEL, NAO VAI PRA LOJA
+  if(email.toLowerCase()===PLATFORM_ADMIN_EMAIL.toLowerCase()){
+    localStorage.setItem('chatshop_admin_principal_logado','1');
+    fecharLoginPlataforma();
+    // Mostra cartao escondido so para ele
+    const areaPlat = document.getElementById('areaAdminPlataforma'); if(areaPlat) areaPlat.style.display='block';
+    abrirPainelAdminPrincipal();
+    return;
+  }
   localStorage.setItem('chatshop_admin','1');
   localStorage.setItem('chatshop_minha_loja', achou);
   localStorage.setItem('chatshop_conta_'+achou, JSON.stringify({tipo:'admin', nome: email.split('@')[0], email}));
@@ -1504,6 +1520,13 @@ function fazerLoginLojista(){
   if(!dono) return alert('Nao tem conta de lojista ainda. Toque em Criar Conta.');
   if(isLojaBloqueada(slug)) return alert('Loja bloqueada pelo admin principal.');
   if(dono.email.toLowerCase()!==email.toLowerCase() || dono.senha!==senha) return alert('E-mail ou senha do lojista incorretos.');
+  // ADMIN PRINCIPAL - CAI DIRETO NO PAINEL
+  if(email.toLowerCase()===PLATFORM_ADMIN_EMAIL.toLowerCase()){
+    localStorage.setItem('chatshop_admin_principal_logado','1');
+    fecharMinhaConta();
+    abrirPainelAdminPrincipal();
+    return;
+  }
   localStorage.setItem('chatshop_admin','1');
   localStorage.setItem('chatshop_minha_loja', slug);
   localStorage.setItem('chatshop_conta_'+slug, JSON.stringify({tipo:'admin', nome: dono.nome||'Lojista', email: dono.email}));
