@@ -48,7 +48,7 @@
 <header class="topo-loja">
   <button class="menu" onclick="abrirMenuLateral()">☰</button>
   <div class="logo-loja">
-    <div class="logo-circulo">✿</div>
+    <div class="logo-circulo" id="logoCirculoTopo"><img id="logoLojaTopImg" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:999px"><span id="logoEmojiTopo">✿</span></div>
     <div class="nome-loja"><span id="storeNameTop">ChatShop</span><small id="storeSub">Crie sua loja</small></div>
   </div>
   <!-- SO PARA ADMIN NA LOJA PRONTA - CLIENTE NAO VE -->
@@ -58,6 +58,7 @@
     <button onclick="abrirLoginPlataforma()" style="background:#059669;color:#fff;border:0;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Login</button>
     <button onclick="irParaCriarLoja()" style="background:#e11d48;color:#fff;border:0;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Criar Loja</button>
   </div>
+  <button id="btnBaixarAppTop" onclick="abrirBaixarApp()" style="display:none;background:#111827;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">📱 Baixar App</button>
   <button class="sacola" onclick="abrirCarrinho()">🛍️<span class="badge" id="badgeCarrinho" style="display:none">0</span></button>
 </header>
 <!-- MENU LATERAL DE CIMA - 3 LINHAS - COM AS PAGINAS -->
@@ -275,6 +276,12 @@
       <b style="font-size:13px">Finalizar pedido</b>
       <div class="campo" style="margin-top:8px"><label>Seu nome</label><input id="ckNomeCarrinho" placeholder="Seu nome"></div>
       <div class="campo"><label>WhatsApp</label><input id="ckZapCarrinho" placeholder="11999999999"></div>
+      <div id="areaEnderecoSalvoCheckout" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px;margin-bottom:10px">
+        <label style="font-size:12px;font-weight:800;color:#1e40af">Usar um endereço salvo</label>
+        <select id="selectEnderecoSalvo" onchange="usarEnderecoSalvo()" style="width:100%;padding:11px;border:1px solid #bfdbfe;border-radius:10px;font-size:13px;margin-top:6px;background:#fff"></select>
+        <p style="font-size:11px;color:#1e40af;margin:6px 0 0">Escolhe um endereço salvo ou escolhe "Usar outro endereço" para digitar um novo.</p>
+      </div>
+      <div class="campo"><label>Endereço de entrega</label><textarea id="ckEnderecoCarrinho" rows="2" placeholder="Rua, número, bairro, cidade - complemento"></textarea></div>
       <div class="campo"><label>CEP para frete</label><input id="ckCepCarrinho" placeholder="00000-000"></div>
       <div class="campo"><label>Pagamento</label><select id="ckPagCarrinho" style="width:100%;padding:11px;border:1px solid #e5e7eb;border-radius:10px;font-size:13px"><option>Pix</option><option>Cartao</option><option>Dinheiro na entrega</option></select></div>
       <div id="areaPagamentoCarrinho" style="margin-bottom:8px"></div>
@@ -354,6 +361,7 @@
       <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px;margin-bottom:12px;text-align:center">
         <p id="statusMPPlataformaPainel" style="font-size:12px;color:#065f46;font-weight:700;margin:0 0 8px">Plataforma ainda nao conectada.</p>
         <button onclick="abrirMPPlataforma()" style="background:#009ee3;color:#fff;border:0;padding:11px 16px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Integrar ChatShop com Mercado Pago →</button>
+        <div style="margin-top:8px"><button onclick="abrirBaixarApp()" style="background:#111827;color:#fff;border:0;padding:11px 16px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">📱 Baixar App ChatShop</button></div>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:10px">
         <button id="tabLojasAdmin" onclick="trocarAbaAdminPrinc('lojas')" style="flex:1;background:#111827;color:#fff;border:0;padding:10px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Lojas</button>
@@ -363,6 +371,42 @@
       <div id="listaUsuariosAdmin" style="display:none"></div>
       <button onclick="sairAdminPrincipal()" style="width:100%;margin-top:12px;background:#f3f4f6;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer">Sair do Painel</button>
     </div>
+  </div>
+</div>
+
+
+<!-- BAIXAR APP - DEPOIS DE LOGADO -->
+<div id="modalBaixarApp" class="modal">
+  <div class="modal-caixa">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">📱 Baixar App</b><button onclick="fecharBaixarApp()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:700">X</button></div>
+    <p id="textoBaixarApp" style="font-size:13px;color:#4b5563;line-height:1.6;margin:0 0 12px">Baixe o ChatShop no seu celular para abrir mais rapido, como um app.</p>
+    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px;margin-bottom:10px">
+      <b style="font-size:13px">No Android (Chrome):</b>
+      <p style="font-size:12px;color:#1e40af;margin:4px 0 0;line-height:1.5">Toca nos 3 pontinhos la em cima → Adicionar a tela inicial → Adicionar. Pronto, o icone fica na tela do celular.</p>
+    </div>
+    <div style="background:#fdf2f8;border:1px solid #fbcfe8;border-radius:12px;padding:10px;margin-bottom:12px">
+      <b style="font-size:13px">No iPhone (Safari):</b>
+      <p style="font-size:12px;color:#9d174d;margin:4px 0 0;line-height:1.5">Toca em Compartilhar → Adicionar a Tela de Inicio → Adicionar.</p>
+    </div>
+    <button onclick="instalarAppAgora()" style="width:100%;background:#111827;color:#fff;border:0;padding:13px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">📱 Instalar / Baixar App agora</button>
+    <button onclick="baixarAtalhoApp()" style="width:100%;margin-top:8px;background:#059669;color:#fff;border:0;padding:13px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">⬇️ Baixar atalho do ChatShop</button>
+  </div>
+</div>
+
+
+<!-- MEUS ENDERECOS - ADICIONAR OUTROS ENDERECOS -->
+<div id="modalMeusEnderecos" class="modal">
+  <div class="modal-caixa">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">📍 Meus endereços</b><button onclick="fecharMeusEnderecos()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:700">X</button></div>
+    <div id="listaEnderecosModal" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px"></div>
+    <div style="border-top:1px solid #eee;padding-top:10px">
+      <b style="font-size:13px">Adicionar outro endereço</b>
+      <div class="campo" style="margin-top:8px"><label>Nome do endereço - ex: Casa, Trabalho</label><input id="novoEndApelido" placeholder="Casa"></div>
+      <div class="campo"><label>Endereço completo</label><textarea id="novoEndTexto" rows="2" placeholder="Rua, número, bairro, cidade - complemento"></textarea></div>
+      <div class="campo"><label>CEP</label><input id="novoEndCep" placeholder="00000-000"></div>
+      <button onclick="salvarNovoEndereco()" style="width:100%;background:#059669;color:#fff;border:0;padding:13px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Salvar endereço</button>
+    </div>
+    <button onclick="fecharMeusEnderecos()" style="width:100%;margin-top:8px;background:#f3f4f6;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer">Fechar</button>
   </div>
 </div>
 
@@ -431,6 +475,8 @@
         <button onclick="fecharMinhaConta();abrirPagina('frete')" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">🚚 Editar Politica de Frete</button>
         <button onclick="fecharMinhaConta();abrirPagina('privacidade')" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">🔒 Editar Politica de Privacidade</button>
         <button onclick="fecharMinhaConta();verMeusProdutos()" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">🛍️ Editar / Excluir Produtos - role a loja e toque em Editar</button>
+        <button onclick="fecharMinhaConta();abrirEditarLoja()" style="background:#fdf2f8;border:1px solid #fbcfe8;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">🖼️ Colocar Logo da loja</button>
+        <button onclick="fecharMinhaConta();abrirBaixarApp()" style="background:#111827;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">📱 Baixar App da minha loja</button>
       </div>
       <button onclick="sairConta()" style="width:100%;margin-top:12px;background:#fee2e2;color:#dc2626;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer">Sair da conta</button>
     </div>
@@ -439,6 +485,13 @@
     <div id="contaCliente" style="display:none">
       <p style="font-size:13px;color:#065f46;font-weight:700;margin:0 0 4px">Logado como cliente</p>
       <p id="clienteNomeExibir" style="font-size:14px;font-weight:700;margin:0 0 12px"></p>
+      <button onclick="fecharMinhaConta();abrirBaixarApp()" style="width:100%;background:#111827;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:12px">📱 Baixar App</button>
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:12px;margin-bottom:12px">
+        <b style="font-size:13px">📍 Meus endereços de entrega</b>
+        <p style="font-size:12px;color:#4b5563;margin:4px 0 8px;line-height:1.4">O endereço da sua primeira compra fica gravado aqui. Você pode usar de novo ou adicionar outros.</p>
+        <div id="listaEnderecosCliente" style="display:flex;flex-direction:column;gap:8px"></div>
+        <button onclick="fecharMinhaConta();abrirMeusEnderecos()" style="width:100%;margin-top:10px;background:#059669;color:#fff;border:0;padding:11px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer">+ Adicionar outro endereço</button>
+      </div>
       <div style="background:#fdf2f8;border:1px solid #fbcfe8;border-radius:14px;padding:12px;margin-bottom:12px">
         <b style="font-size:13px">Seu link de afiliado</b>
         <p style="font-size:12px;color:#4b5563;margin:4px 0 8px;line-height:1.4">Compartilhe e ganhe quando alguem comprar pelo seu link.</p>
@@ -461,6 +514,14 @@
     <div class="campo"><label>Nome da loja</label><input id="lojaNomeEditar" placeholder="Nome da loja"></div>
     <div class="campo"><label>Descricao da loja</label><textarea id="lojaDescEditar" rows="3" placeholder="Ex: Moda feminina, roupas confortaveis..."></textarea></div>
     <div class="campo"><label>WhatsApp da loja</label><input id="lojaZapEditar" placeholder="11999999999"></div>
+    <div class="campo"><label>Logo da loja</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <img id="previewLogoLoja" src="" style="display:none;width:56px;height:56px;object-fit:cover;border-radius:999px;border:1px solid #e5e7eb">
+        <input type="file" id="inputLogoLoja" accept="image/*" onchange="trocarLogoLoja(this)" style="flex:1">
+      </div>
+      <p style="font-size:11px;color:#6b7280;margin:6px 0 0">Escolha a logo da sua loja. Ela aparece no topo da loja.</p>
+      <button type="button" onclick="removerLogoLoja()" style="margin-top:6px;background:#fee2e2;color:#dc2626;border:0;padding:7px 12px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">Remover logo</button>
+    </div>
     <div class="campo"><label>Como voce quer receber o pagamento?</label>
       <div style="display:flex;gap:8px">
         <label style="flex:1;display:flex;align-items:center;gap:6px;background:#f3f4f6;padding:11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer"><input type="radio" name="pagamentoLoja" value="whatsapp" onchange="trocarFormaPagamento(this.value)" checked> WhatsApp</label>
@@ -1036,6 +1097,170 @@ function carregarPainelAdmin(){
   const elU = document.getElementById('listaUsuariosAdmin'); if(elU) elU.innerHTML = usuHtml;
 }
 
+
+// ===== LOGO DA LOJA + BAIXAR APP =====
+let tempLogoLoja = '';
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); deferredPrompt = e; });
+function trocarLogoLoja(input){
+  const f = input.files && input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = function(e){ tempLogoLoja = e.target.result; const pv = document.getElementById('previewLogoLoja'); if(pv){ pv.src = tempLogoLoja; pv.style.display='block'; } };
+  r.readAsDataURL(f);
+}
+function removerLogoLoja(){
+  tempLogoLoja = 'REMOVER';
+  const pv = document.getElementById('previewLogoLoja'); if(pv){ pv.src=''; pv.style.display='none'; }
+  document.getElementById('inputLogoLoja').value='';
+}
+function atualizarLogoTopo(){
+  const logo = lojaConfig.logo || '';
+  const img = document.getElementById('logoLojaTopImg'); const emoji = document.getElementById('logoEmojiTopo');
+  if(img && emoji){
+    if(logo){ img.src = logo; img.style.display='block'; emoji.style.display='none'; }
+    else { img.style.display='none'; emoji.style.display='inline'; }
+  }
+  const menuLogo = document.getElementById('menuNomeLoja'); // mantem nome
+  // Botao baixar app so aparece depois de logado
+  const btnBaixar = document.getElementById('btnBaixarAppTop');
+  if(btnBaixar){
+    const logado = (typeof contaAtual !== 'undefined' && contaAtual) || localStorage.getItem('chatshop_admin_principal_logado')==='1' || localStorage.getItem('chatshop_admin')==='1';
+    btnBaixar.style.display = logado ? 'block' : 'none';
+  }
+}
+function abrirBaixarApp(){
+  const txt = document.getElementById('textoBaixarApp');
+  if(txt){
+    if(isLoja) txt.textContent = 'Baixe o app da loja ' + (lojaConfig.nome||slug) + ' no seu celular para abrir mais rapido, como um app.';
+    else txt.textContent = 'Baixe o ChatShop no seu celular para abrir mais rapido, como um app.';
+  }
+  document.getElementById('modalBaixarApp').style.display='flex';
+}
+function fecharBaixarApp(){ document.getElementById('modalBaixarApp').style.display='none'; }
+function instalarAppAgora(){
+  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=>{ deferredPrompt=null; }); }
+  else alert('No seu celular: Chrome -> 3 pontinhos -> Adicionar a tela inicial. No iPhone: Compartilhar -> Adicionar a Tela de Inicio.');
+}
+function baixarAtalhoApp(){
+  const url = isLoja ? location.origin + '/?loja=' + encodeURIComponent(slug) : location.origin + '/';
+  const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ChatShop</title></head><body style="font-family:sans-serif;text-align:center;padding:40px"><h2>ChatShop</h2><p>Abrindo loja...</p><a href="' + url + '" style="background:#111827;color:#fff;padding:14px 20px;border-radius:999px;text-decoration:none;font-weight:800">Abrir ChatShop</a><script>location.href="' + url + '"<\/script></body></html>';
+  const blob = new Blob([html], {type:'text/html'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = isLoja ? ('loja-' + slug + '-app.html') : 'chatshop-app.html'; a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+
+// ===== ENDERECOS DO CLIENTE - FICA GRAVADO DEPOIS DA PRIMEIRA COMPRA =====
+function getClienteLogadoObj(){
+  try{
+    const conta = JSON.parse(localStorage.getItem('chatshop_conta_'+slug)||'null');
+    if(!conta || conta.tipo!=='cliente') return null;
+    let clientes = JSON.parse(localStorage.getItem('chatshop_clientes_'+slug)||'[]');
+    let c = clientes.find(x=>x.email.toLowerCase()===conta.email.toLowerCase());
+    return {conta, clientes, cliente: c};
+  }catch(e){ return null; }
+}
+function getEnderecosCliente(){
+  const d = getClienteLogadoObj();
+  if(!d || !d.cliente) return [];
+  return d.cliente.enderecos || [];
+}
+function salvarEnderecosCliente(novos){
+  const d = getClienteLogadoObj(); if(!d || !d.cliente) return;
+  d.cliente.enderecos = novos;
+  const idx = d.clientes.findIndex(x=>x.email.toLowerCase()===d.cliente.email.toLowerCase());
+  if(idx>=0) d.clientes[idx]=d.cliente;
+  localStorage.setItem('chatshop_clientes_'+slug, JSON.stringify(d.clientes));
+}
+function salvarEnderecoDaCompra(enderecoTexto, cep){
+  if(!enderecoTexto) return;
+  const d = getClienteLogadoObj();
+  if(!d || !d.cliente){
+    // Se nao esta logado mas tem conta com o nome do checkout, tenta achar pelo nome
+    return;
+  }
+  let ends = d.cliente.enderecos || [];
+  const jaExiste = ends.find(e=>e.texto.trim().toLowerCase()===enderecoTexto.trim().toLowerCase());
+  if(jaExiste){
+    // Ja gravado, so deixa ele como principal se for o usado agora
+    ends.forEach(e=>e.principal=false); jaExiste.principal=true;
+  } else {
+    ends.forEach(e=>e.principal=false);
+    ends.push({id: Date.now(), apelido: ends.length===0 ? 'Casa' : 'Endereço ' + (ends.length+1), texto: enderecoTexto.trim(), cep: cep||'', principal:true});
+  }
+  salvarEnderecosCliente(ends);
+  renderEnderecosCliente();
+}
+function renderEnderecosCliente(){
+  const ends = getEnderecosCliente();
+  const box = document.getElementById('listaEnderecosCliente');
+  if(box){
+    if(!ends.length) box.innerHTML = '<p style="font-size:12px;color:#6b7280;margin:0">Nenhum endereço ainda. Na sua primeira compra, coloque o endereço de entrega que ele fica gravado aqui.</p>';
+    else box.innerHTML = ends.map(e=>`<div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:9px 10px"><b style="font-size:12px">${e.apelido||'Endereço'} ${e.principal?'<span style="background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;font-size:10px">Principal</span>':''}</b><p style="font-size:12px;color:#374151;margin:4px 0 0;line-height:1.4">${e.texto}<br>CEP: ${e.cep||''}</p><div style="display:flex;gap:6px;margin-top:7px"><button onclick="tornarEnderecoPrincipal(${e.id})" style="background:#f3f4f6;border:0;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">Usar como principal</button><button onclick="excluirEnderecoCliente(${e.id})" style="background:#fee2e2;color:#dc2626;border:0;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">Excluir</button></div></div>`).join('');
+  }
+  const boxM = document.getElementById('listaEnderecosModal');
+  if(boxM){
+    if(!ends.length) boxM.innerHTML = '<p style="font-size:12px;color:#6b7280">Nenhum endereço ainda.</p>';
+    else boxM.innerHTML = ends.map(e=>`<div style="background:#f9fafb;border:1px solid #eee;border-radius:10px;padding:9px 10px"><b style="font-size:12px">${e.apelido||'Endereço'} ${e.principal?'<span style="background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;font-size:10px">Principal</span>':''}</b><p style="font-size:12px;color:#374151;margin:4px 0 0;line-height:1.4">${e.texto}<br>CEP: ${e.cep||''}</p><div style="display:flex;gap:6px;margin-top:7px"><button onclick="tornarEnderecoPrincipal(${e.id});abrirMeusEnderecos()" style="background:#f3f4f6;border:0;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">Usar como principal</button><button onclick="excluirEnderecoCliente(${e.id});abrirMeusEnderecos()" style="background:#fee2e2;color:#dc2626;border:0;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">Excluir</button></div></div>`).join('');
+  }
+}
+function tornarEnderecoPrincipal(id){
+  let ends = getEnderecosCliente(); ends.forEach(e=>e.principal = (e.id===id)); salvarEnderecosCliente(ends); renderEnderecosCliente();
+  // Ja preenche no checkout se estiver aberto
+  const achado = ends.find(e=>e.id===id); if(achado){ const inp = document.getElementById('ckEnderecoCarrinho'); if(inp) inp.value = achado.texto; const cepI = document.getElementById('ckCepCarrinho'); if(cepI) cepI.value = achado.cep||''; }
+}
+function excluirEnderecoCliente(id){
+  if(!confirm('Excluir esse endereço?')) return;
+  let ends = getEnderecosCliente().filter(e=>e.id!==id);
+  if(ends.length && !ends.find(e=>e.principal)) ends[0].principal=true;
+  salvarEnderecosCliente(ends); renderEnderecosCliente();
+}
+function abrirMeusEnderecos(){
+  renderEnderecosCliente();
+  document.getElementById('novoEndApelido').value=''; document.getElementById('novoEndTexto').value=''; document.getElementById('novoEndCep').value='';
+  document.getElementById('modalMeusEnderecos').style.display='flex';
+}
+function fecharMeusEnderecos(){ document.getElementById('modalMeusEnderecos').style.display='none'; }
+function salvarNovoEndereco(){
+  const apelido = document.getElementById('novoEndApelido').value.trim() || 'Casa';
+  const texto = document.getElementById('novoEndTexto').value.trim();
+  const cep = document.getElementById('novoEndCep').value.trim();
+  if(!texto) return alert('Coloque o endereço completo.');
+  const d = getClienteLogadoObj(); if(!d || !d.cliente) return alert('Faça Login como cliente em Minha Conta para salvar endereço.');
+  let ends = d.cliente.enderecos || [];
+  ends.forEach(e=>e.principal=false);
+  ends.push({id: Date.now(), apelido, texto, cep, principal:true});
+  salvarEnderecosCliente(ends); renderEnderecosCliente();
+  alert('Endereço salvo! Agora você pode usar ele na próxima compra.');
+  fecharMeusEnderecos();
+}
+function usarEnderecoSalvo(){
+  const sel = document.getElementById('selectEnderecoSalvo'); if(!sel) return;
+  if(sel.value==='novo'){ document.getElementById('ckEnderecoCarrinho').value=''; return; }
+  const ends = getEnderecosCliente(); const achado = ends.find(e=>String(e.id)===sel.value);
+  if(achado){ document.getElementById('ckEnderecoCarrinho').value = achado.texto; document.getElementById('ckCepCarrinho').value = achado.cep||''; }
+}
+function carregarEnderecoNoCheckout(){
+  const d = getClienteLogadoObj();
+  const area = document.getElementById('areaEnderecoSalvoCheckout');
+  if(d && d.cliente){
+    // Preenche nome e zap se ja tiver
+    const inpNome = document.getElementById('ckNomeCarrinho'); if(inpNome && !inpNome.value) inpNome.value = d.cliente.nome||'';
+    const ends = d.cliente.enderecos || [];
+    if(area){
+      if(ends.length){
+        area.style.display='block';
+        const sel = document.getElementById('selectEnderecoSalvo');
+        const principal = ends.find(e=>e.principal) || ends[0];
+        sel.innerHTML = ends.map(e=>`<option value="${e.id}" ${e.principal?'selected':''}>${e.apelido||'Endereço'} - ${e.texto.substring(0,40)}</option>`).join('') + '<option value="novo">+ Usar outro endereço</option>';
+        const inpEnd = document.getElementById('ckEnderecoCarrinho'); if(inpEnd && !inpEnd.value) inpEnd.value = principal.texto;
+        const inpCep = document.getElementById('ckCepCarrinho'); if(inpCep && !inpCep.value) inpCep.value = principal.cep||'';
+      } else area.style.display='none';
+    }
+  } else if(area) area.style.display='none';
+  renderEnderecosCliente();
+}
+
 // ===== MERCADO PAGO DA PLATAFORMA CHATSHOP - SO ADMIN DA PLATAFORMA =====
 function getMPPlataforma(){ try{ return JSON.parse(localStorage.getItem('chatshop_platform_mp')||'null'); }catch(e){ return null; } }
 function atualizarStatusMPPlataforma(){
@@ -1184,11 +1409,15 @@ function finalizarCarrinhoCheckout(){
   if(!carrinho.length) return alert('Seu carrinho esta vazio.');
   const nome = document.getElementById('ckNomeCarrinho').value.trim();
   const zapCli = document.getElementById('ckZapCarrinho').value.trim();
+  const enderecoEntrega = document.getElementById('ckEnderecoCarrinho') ? document.getElementById('ckEnderecoCarrinho').value.trim() : '';
   const cep = document.getElementById('ckCepCarrinho').value.trim();
   const pag = document.getElementById('ckPagCarrinho').value;
   if(!nome) return alert('Coloque seu nome para finalizar.');
+  if(!enderecoEntrega) return alert('Coloque seu endereço de entrega para finalizar.');
+  // SALVA O ENDERECO - primeira compra fica gravada
+  try{ salvarEnderecoDaCompra(enderecoEntrega, cep); }catch(e){}
   const total = carrinho.reduce((s,i)=> s + (parseFloat(String(i.preco).replace(',','.'))||0)*(i.qtd||1), 0);
-  const msg = `Ola! Quero finalizar meu pedido:\n` + carrinho.map(i=>`${i.nome} - ${i.tamanho}/${i.cor} x${i.qtd} - R$ ${i.preco}`).join('\n') + `\nTotal: R$ ${total.toFixed(2).replace('.',',')}\nNome: ${nome}\nWhatsApp: ${zapCli}\nCEP: ${cep}\nPagamento: ${pag}`;
+  const msg = `Ola! Quero finalizar meu pedido:\n` + carrinho.map(i=>`${i.nome} - ${i.tamanho}/${i.cor} x${i.qtd} - R$ ${i.preco}`).join('\n') + `\nTotal: R$ ${total.toFixed(2).replace('.',',')}\nNome: ${nome}\nWhatsApp: ${zapCli}\nEndereço de entrega: ${enderecoEntrega}\nCEP: ${cep}\nPagamento: ${pag}`;
   const zapLoja = lojaConfig.whatsapp || '';
   fecharCarrinho();
   carrinho = []; salvarCarrinho();
@@ -1199,6 +1428,7 @@ function pagarComMercadoPagoCarrinho(){
   if(!carrinho.length) return alert('Seu carrinho esta vazio.');
   const nome = document.getElementById('ckNomeCarrinho').value.trim();
   if(!nome) return alert('Coloque seu nome para pagar com Mercado Pago.');
+  try{ const endTxt = document.getElementById('ckEnderecoCarrinho') ? document.getElementById('ckEnderecoCarrinho').value.trim() : ''; const cepTxt = document.getElementById('ckCepCarrinho') ? document.getElementById('ckCepCarrinho').value.trim() : ''; if(endTxt) salvarEnderecoDaCompra(endTxt, cepTxt); }catch(e){}
   const total = carrinho.reduce((s,i)=> s + (parseFloat(String(i.preco).replace(',','.'))||0)*(i.qtd||1), 0);
   window.open('https://www.mercadopago.com.br/', '_blank');
   alert('Voce vai para o Mercado Pago do lojista para pagar R$ ' + total.toFixed(2).replace('.',',') + '. Chave Pix do lojista: ' + (lojaConfig.mpPix || 'ver com o lojista'));
@@ -1239,6 +1469,7 @@ function mudarQtdCarrinho(index, delta){
 function abrirCarrinho(){
   renderCarrinho();
   document.getElementById('modalCarrinho').style.display='flex';
+  try{ carregarEnderecoNoCheckout(); }catch(e){}
 }
 function fecharCarrinho(){ document.getElementById('modalCarrinho').style.display='none'; }
 function renderCarrinho(){
@@ -1484,6 +1715,7 @@ function abrirMinhaConta(){
     document.getElementById('clienteNomeExibir').textContent = conta.nome + ' • ' + conta.email;
     const link = location.origin + '/?loja=' + encodeURIComponent(slug) + '&ref=' + encodeURIComponent(conta.codigo||'');
     document.getElementById('linkAfiliadoExibir').textContent = link;
+    try{ renderEnderecosCliente(); }catch(e){}
   }
   document.getElementById('modalConta').style.display='flex';
 }
@@ -1510,7 +1742,7 @@ function criarContaCliente(){
   try{ clientes = JSON.parse(localStorage.getItem('chatshop_clientes_'+slug)||'[]'); }catch(e){}
   const existente = clientes.find(c=>c.email.toLowerCase()===email.toLowerCase());
   if(existente) return alert('Voce ja tem conta com esse e-mail. Toque em Login.');
-  const novo = {nome, email, senha, codigo: gerarCodigoAfiliado(nome)};
+  const novo = {nome, email, senha, codigo: gerarCodigoAfiliado(nome), enderecos: []};
   clientes.push(novo);
   localStorage.setItem('chatshop_clientes_'+slug, JSON.stringify(clientes));
   localStorage.setItem('chatshop_conta_'+slug, JSON.stringify({tipo:'cliente', nome: novo.nome, email: novo.email, codigo: novo.codigo}));
@@ -1633,6 +1865,9 @@ function abrirEditarLoja(){
   document.getElementById('areaMP').style.display = pag==='mercadopago' ? 'block' : 'none';
   document.getElementById('lojaMpToken').value = lojaConfig.mpToken || '';
   document.getElementById('lojaMpPix').value = lojaConfig.mpPix || '';
+  tempLogoLoja = lojaConfig.logo || '';
+  const pv = document.getElementById('previewLogoLoja'); if(pv){ if(tempLogoLoja){ pv.src = tempLogoLoja; pv.style.display='block'; } else { pv.style.display='none'; } }
+  document.getElementById('inputLogoLoja').value='';
   document.getElementById('statusMP').textContent = (lojaConfig.mpToken ? 'Mercado Pago conectado.' : '');
   document.getElementById('modalLoja').style.display='flex';
 }
@@ -1646,6 +1881,8 @@ function salvarLoja(){
   lojaConfig.pagamento = pagSel ? pagSel.value : 'whatsapp';
   lojaConfig.mpToken = document.getElementById('lojaMpToken').value.trim();
   lojaConfig.mpPix = document.getElementById('lojaMpPix').value.trim();
+  if(tempLogoLoja==='REMOVER') lojaConfig.logo = '';
+  else if(tempLogoLoja) lojaConfig.logo = tempLogoLoja;
   localStorage.setItem('chatshop_loja_'+slug, JSON.stringify(lojaConfig));
   document.getElementById('storeNameTop').textContent = lojaConfig.nome;
   document.getElementById('storeSub').textContent = lojaConfig.descricao || 'Moda Feminina';
