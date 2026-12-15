@@ -1,14 +1,18 @@
-// ChatShop Worker - SaaS multi-loja
+// ChatShop Worker - suporta /lojadoijoao e ?loja=
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    let loja = url.searchParams.get('loja') || '';
+    // /lojadoijoao -> loja
+    const pathClean = url.pathname.replace(/^\/+|\/+$/g,'');
+    if(!loja && pathClean && !pathClean.endsWith('.html') && !pathClean.endsWith('.css') && !pathClean.endsWith('.js') && !pathClean.startsWith('api')) loja = decodeURIComponent(pathClean.split('/')[0]);
     const path = url.pathname.replace(/^\/api\/?/, '').replace(/\/$/, '') || 'store';
-    const loja = url.searchParams.get('loja') || '';
     const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization" };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
     const json = (o,s=200)=> new Response(JSON.stringify(o),{status:s,headers:{"Content-Type":"application/json",...cors}});
     try {
-      if (path === 'criar-loja' && request.method === 'POST') {
+      if (url.pathname === '/api/criar-loja' || path === 'criar-loja') {
+        if(request.method!=='POST') return json({error:'POST'},405);
         const b = await request.json();
         const name=(b.storeName||'').trim(); const ownerName=(b.ownerName||'').trim(); const email=(b.email||'').trim().toLowerCase(); const password=b.password||''; const whatsapp=(b.whatsapp||'').trim();
         if(!name||!ownerName||!email||!password) return json({error:'Preencha nome da loja, seu nome, email e senha.'},400);
@@ -21,26 +25,18 @@ export default {
           await env.DB.prepare("INSERT INTO stores (id,owner_id,slug,name,whatsapp) VALUES (?,?,?,?,?)").bind(sid,uid,slug,name,whatsapp).run();
           try{ await env.DB.prepare("INSERT INTO store_config (store_id, nomeLoja) VALUES (?,?)").bind(sid,name).run(); }catch(e){}
         }
-        return json({ok:true, slug, storeUrl:'/?loja='+encodeURIComponent(name)});
-      }
-      if (path === 'upload' && request.method === 'POST') {
-        const fd = await request.formData(); const file = fd.get('file');
-        if(!file) return json({error:'Sem arquivo'},400);
-        const key = `lojas/${slugify(loja||'geral')}/${Date.now()}-${file.name}`;
-        if(env.R2) await env.R2.put(key, file.stream(), {httpMetadata:{contentType:file.type}});
-        const publicUrl = env.R2_PUBLIC_URL ? `${env.R2_PUBLIC_URL}/${key}` : `/r2/${key}`;
-        return json({ok:true, url: publicUrl, key});
+        return json({ok:true, slug, storeUrl:'/'+slug});
       }
       if (path === 'store' && request.method === 'GET') {
         if(!env.DB) return json({produtos:[], paginas:[], config:{nomeLoja: loja || 'Sua Loja'}});
         const store = await env.DB.prepare("SELECT * FROM stores WHERE slug=? OR name=?").bind(slugify(loja), loja).first();
-        let produtos=[]; let paginas=[]; let config={nomeLoja: loja || 'Sua Loja'};
+        let produtos=[]; let config={nomeLoja: loja || 'Sua Loja'};
         if(store){
           const pr = await env.DB.prepare("SELECT * FROM products WHERE store_id=? ORDER BY id DESC").bind(store.id).all();
           produtos=(pr.results||[]).map(p=>({id:p.id, nome:p.name, preco:Number(p.price||0), descricao:p.description||'', tamanhos: safeJson(p.sizes,['P','M','G']), cores: safeJson(p.colors,[]), imagens: safeJson(p.images,[]), faqs: safeJson(p.faqs,[])}));
-          try{ const cf = await env.DB.prepare("SELECT * FROM store_config WHERE store_id=?").bind(store.id).first(); if(cf) config={nomeLoja: cf.nomeLoja||store.name, logo: cf.logo||'', banner: cf.banner||'', popupProdutoId: cf.popupProdutoId||null, bumpProdutoId: cf.bumpProdutoId||null, bumpPreco: Number(cf.bumpPreco||0)}; }catch(e){}
+          try{ const cf = await env.DB.prepare("SELECT * FROM store_config WHERE store_id=?").bind(store.id).first(); if(cf) config={nomeLoja: cf.nomeLoja||store.name, bumpProdutoId: cf.bumpProdutoId||null, bumpPreco: Number(cf.bumpPreco||0)}; }catch(e){}
         }
-        return json({produtos, paginas, config});
+        return json({produtos, paginas:[], config});
       }
       if (path === 'config' && request.method === 'POST') {
         const b = await request.json();
@@ -49,16 +45,13 @@ export default {
           if(store){
             if(b.nomeLoja) await env.DB.prepare("UPDATE stores SET name=? WHERE id=?").bind(b.nomeLoja, store.id).run();
             const ex = await env.DB.prepare("SELECT store_id FROM store_config WHERE store_id=?").bind(store.id).first();
-            if(!ex) await env.DB.prepare("INSERT INTO store_config (store_id, nomeLoja, bumpProdutoId, bumpPreco, popupProdutoId) VALUES (?,?,?,?,?)").bind(store.id, b.nomeLoja||store.name, b.bumpProdutoId||null, b.bumpPreco||0, b.popupProdutoId||null).run();
-            else {
-              if(b.bumpProdutoId!==undefined) await env.DB.prepare("UPDATE store_config SET bumpProdutoId=?, bumpPreco=? WHERE store_id=?").bind(b.bumpProdutoId, b.bumpPreco||0, store.id).run();
-              if(b.nomeLoja) await env.DB.prepare("UPDATE store_config SET nomeLoja=? WHERE store_id=?").bind(b.nomeLoja, store.id).run();
-            }
+            if(!ex) await env.DB.prepare("INSERT INTO store_config (store_id, nomeLoja, bumpProdutoId, bumpPreco) VALUES (?,?,?,?)").bind(store.id, b.nomeLoja||store.name, b.bumpProdutoId||null, b.bumpPreco||0).run();
+            else { if(b.bumpProdutoId!==undefined) await env.DB.prepare("UPDATE store_config SET bumpProdutoId=?, bumpPreco=? WHERE store_id=?").bind(b.bumpProdutoId, b.bumpPreco||0, store.id).run(); if(b.nomeLoja) await env.DB.prepare("UPDATE store_config SET nomeLoja=? WHERE store_id=?").bind(b.nomeLoja, store.id).run(); }
           }
         }
         return json({ok:true});
       }
-      return json({error:'Rota nao encontrada: '+path},404);
+      return json({error:'Rota nao encontrada'},404);
     } catch(e){ return json({error:e.message},500); }
   }
 };
