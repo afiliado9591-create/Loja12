@@ -34,7 +34,7 @@
 </header>
 
 <!-- PLATAFORMA DE CRIACAO - SO APARECE EM chatshop.com.br SEM ?loja= -->
-<div id="view-plataforma" style="display:none">
+<div id="view-plataforma">
   <section class="hero-chatshop">
     <h1>ChatShop</h1>
     <p>Crie sua loja com o nome da sua loja. Depois voce edita tudo dentro da sua propria loja.</p>
@@ -53,7 +53,7 @@
 </div>
 
 <!-- LOJA PRONTA - SO PRODUTOS PARA O CLIENTE -->
-<div id="view-loja" style="display:none">
+<div id="view-loja">
   <div class="toogle-admin" id="toggleAdminBar" style="display:none">
     <button onclick="toggleAdmin(true)">Ver como Admin</button>
     <button onclick="toggleAdmin(false)">Ver como Cliente</button>
@@ -198,7 +198,7 @@ function editarProduto(id){
   document.getElementById('prodTamanhos').value=p.tamanhos.join(',');
   document.getElementById('prodCores').value=p.cores.join(',');
   tempImgs = [p.imgs[0]||'', p.imgs[1]||'', p.imgs[2]||'', p.imgs[3]||''];
-  for(let i=0;i<4;i++){ document.getElementById('urlFoto'+i).value=tempImgs[i].startsWith('data:[STRIPPED] const pv=document.getElementById('prev'+i); const pl=document.getElementById('plus'+i); if(tempImgs[i]){ pv.src=tempImgs[i]; pv.style.display='block'; pl.style.display='none'; } else { pv.style.display='none'; pl.style.display='block'; } }
+  for(let i=0;i<4;i++){ var v=tempImgs[i]||''; document.getElementById('urlFoto'+i).value = (v.substring(0,4)==='http') ? v : ''; var pv=document.getElementById('prev'+i); var pl=document.getElementById('plus'+i); if(v){ pv.src=v; pv.style.display='block'; pl.style.display='none'; } else { pv.style.display='none'; pl.style.display='block'; } }
   document.getElementById('modalProduto').style.display='flex';
 }
 function fecharModal(){ document.getElementById('modalProduto').style.display='none'; }
