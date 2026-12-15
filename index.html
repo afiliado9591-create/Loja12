@@ -235,12 +235,29 @@
 
 
 
+
+<!-- CHECKOUT - CARTAO DO PRODUTO COM LINK -->
+<div id="modalCheckout" class="modal">
+  <div class="modal-caixa" style="max-width:420px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:17px">Checkout</b><button onclick="fecharCheckout()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:700">X</button></div>
+    <div id="checkoutCard" style="display:flex;gap:10px;background:#f9fafb;border:1px solid #eee;border-radius:14px;padding:10px;margin-bottom:12px"></div>
+    <div class="campo"><label>Seu nome</label><input id="ckNome" placeholder="Seu nome"></div>
+    <div class="campo"><label>WhatsApp</label><input id="ckZap" placeholder="11999999999"></div>
+    <div class="campo"><label>CEP para frete</label><input id="ckCep" placeholder="00000-000"></div>
+    <div class="campo"><label>Pagamento</label><select id="ckPag" style="width:100%;padding:11px;border:1px solid #e5e7eb;border-radius:10px;font-size:13px"><option>Pix</option><option>Cartao</option><option>Dinheiro na entrega</option></select></div>
+    <div id="checkoutTotal" style="display:flex;justify-content:space-between;font-size:14px;font-weight:800;margin:8px 0"></div>
+    <button onclick="finalizarCheckout()" style="width:100%;background:#059669;color:#fff;border:0;padding:13px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Finalizar compra no WhatsApp →</button>
+    <p style="font-size:11px;color:#9ca3af;text-align:center;margin:8px 0 0">Voce vai para o WhatsApp da loja com o pedido pronto.</p>
+  </div>
+</div>
+
 <!-- CHATBOT POR PRODUTO - CADA PRODUTO TEM O SEU -->
 <div id="modalChatProduto" class="modal">
   <div class="modal-caixa" style="max-width:420px;padding:0;overflow:hidden;display:flex;flex-direction:column;height:520px;max-height:88vh">
     <div style="background:#111827;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center">
       <img id="chatProdImg" src="" style="width:42px;height:42px;object-fit:cover;border-radius:10px;background:#fff">
       <div style="flex:1;min-width:0"><b id="chatProdNome" style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Produto</b><span style="font-size:11px;color:#9ca3af">🤖 Assistente da loja • responde na hora</span></div>
+      <button id="btnVozChat" onclick="toggleVozChat()" title="Ativar / Desativar voz" style="border:0;background:#059669;color:#fff;width:32px;height:32px;border-radius:999px;cursor:pointer;font-size:15px">🔊</button>
       <button onclick="fecharChatProduto()" style="border:0;background:#374151;color:#fff;width:30px;height:30px;border-radius:999px;cursor:pointer;font-weight:700">X</button>
     </div>
     <div id="chatMensagens" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f9fafb"></div>
@@ -634,6 +651,75 @@ render = function(){ _renderOriginal(); renderPaginasEBlog(); };
 
 
 
+
+// ===== CHAT - VOZ DO NAVEGADOR + CARTAO DO PRODUTO COM LINK PARA CHECKOUT =====
+let vozChatAtiva = true;
+function toggleVozChat(){
+  vozChatAtiva = !vozChatAtiva;
+  const b = document.getElementById('btnVozChat');
+  if(b){ b.textContent = vozChatAtiva ? '🔊' : '🔇'; b.style.background = vozChatAtiva ? '#059669' : '#6b7280'; b.title = vozChatAtiva ? 'Voz ativada - tocar para desativar' : 'Voz desativada - tocar para ativar'; }
+  if(!vozChatAtiva && 'speechSynthesis' in window) speechSynthesis.cancel();
+  if(vozChatAtiva) falarChat('Voz ativada');
+}
+function falarChat(texto){
+  if(!vozChatAtiva) return;
+  if(!('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const limpo = texto.replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ');
+    const u = new SpeechSynthesisUtterance(limpo);
+    u.lang = 'pt-BR'; u.rate = 1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+let checkoutProdutoId = null;
+function abrirCheckout(id){
+  const p = produtos.find(x=>x.id===id); if(!p) return;
+  checkoutProdutoId = id;
+  fecharChatProduto();
+  document.getElementById('checkoutCard').innerHTML = `
+    <img src="${p.imgs[0]||'hero.jpg'}" style="width:70px;height:70px;object-fit:cover;border-radius:10px">
+    <div style="flex:1"><b style="font-size:14px;display:block">${p.nome}</b><span style="font-size:12px;color:#4b5563">Tamanho: ${p.tamanhoSel||p.tamanhos[0]||''} • Cor: ${p.corSel||p.cores[0]||''}</span><br><b style="font-size:14px;color:#e11d48">R$ ${p.preco}</b><br><a href="#" onclick="verProdutoCheckout(${p.id});return false" style="font-size:11px;color:#2563eb;font-weight:700">Ver produto na loja</a></div>`;
+  document.getElementById('checkoutTotal').innerHTML = `<span>Total</span><span>R$ ${p.preco}</span>`;
+  document.getElementById('modalCheckout').style.display='flex';
+}
+function fecharCheckout(){ document.getElementById('modalCheckout').style.display='none'; }
+function verProdutoCheckout(id){
+  fecharCheckout();
+  const el = document.getElementById('view-loja');
+  if(el) el.scrollIntoView({behavior:'smooth'});
+}
+function finalizarCheckout(){
+  const p = produtos.find(x=>x.id===checkoutProdutoId); if(!p) return;
+  const nome = document.getElementById('ckNome').value.trim();
+  const zapCli = document.getElementById('ckZap').value.trim();
+  const cep = document.getElementById('ckCep').value.trim();
+  const pag = document.getElementById('ckPag').value;
+  if(!nome) return alert('Coloque seu nome para finalizar.');
+  const msg = `Ola! Quero finalizar a compra:\nProduto: ${p.nome}\nTamanho: ${p.tamanhoSel||''} - Cor: ${p.corSel||''}\nPreco: R$ ${p.preco}\nNome: ${nome}\nWhatsApp: ${zapCli}\nCEP: ${cep}\nPagamento: ${pag}\nLink: ${location.origin}/?loja=${encodeURIComponent(slug)}`;
+  const zapLoja = lojaConfig.whatsapp || '';
+  fecharCheckout();
+  if(zapLoja) window.open('https://wa.me/55' + zapLoja.replace(/[^0-9]/g,'') + '?text=' + encodeURIComponent(msg), '_blank');
+  else alert(msg);
+}
+function addCardProdutoChat(p){
+  const box = document.getElementById('chatMensagens');
+  const d = document.createElement('div');
+  d.style.cssText = 'background:#fff;border:1px solid #eee;border-radius:14px;overflow:hidden;max-width:92%;align-self:flex-start';
+  d.innerHTML = `
+    <img src="${p.imgs[0]||'hero.jpg'}" style="width:100%;height:130px;object-fit:cover">
+    <div style="padding:10px">
+      <b style="font-size:13px;display:block">${p.nome}</b>
+      <span style="font-size:12px;color:#4b5563">Tamanhos: ${(p.tamanhos||[]).join(', ')} • Cores: ${(p.cores||[]).join(', ')}</span><br>
+      <b style="font-size:14px;color:#e11d48">R$ ${p.preco}</b>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button onclick="abrirCheckout(${p.id})" style="flex:1;background:#059669;color:#fff;border:0;padding:10px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer">Ir para Checkout →</button>
+        <button onclick="fecharChatProduto();verProdutoCheckout(${p.id})" style="flex:1;background:#f3f4f6;border:0;padding:10px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer">Ver produto</button>
+      </div>
+    </div>`;
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+
 // ===== MENU LATERAL DE CIMA - 3 LINHAS - COM AS PAGINAS =====
 function abrirMenuLateral(){
   renderMenuLateral();
@@ -702,6 +788,7 @@ function abrirChatProduto(id){
   rap.innerHTML = ['Tem no tamanho G?','Quais cores tem?','Qual o preço?','Como é o frete?','Quero comprar'].map(q=>`<button onclick="perguntaRapidaChat('${q}')" style="background:#f3f4f6;border:0;padding:7px 10px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">${q}</button>`).join('');
   document.getElementById('modalChatProduto').style.display='flex';
   setTimeout(()=>document.getElementById('chatInput').focus(), 100);
+  falarChat('Oi! Sou o assistente de ' + p.nome + '. Pergunte sobre tamanho, cor, preço ou frete.');
 }
 function fecharChatProduto(){ document.getElementById('modalChatProduto').style.display='none'; }
 function addMsgChat(html, quem){
@@ -717,7 +804,12 @@ function enviarChatProduto(){
   const texto = inp.value.trim(); if(!texto) return;
   const p = produtos.find(x=>x.id===chatProdutoId); if(!p) return;
   addMsgChat(texto, 'user'); inp.value='';
-  setTimeout(()=>{ addMsgChat(responderChatProduto(texto, p), 'bot'); }, 400);
+  setTimeout(()=>{
+    const resp = responderChatProduto(texto, p);
+    addMsgChat(resp, 'bot'); falarChat(resp);
+    const ql = texto.toLowerCase();
+    if(ql.includes('comprar') || ql.includes('quero') || ql.includes('preço') || ql.includes('preco') || ql.includes('quanto') || ql.includes('checkout')){ addCardProdutoChat(p); }
+  }, 400);
 }
 function responderChatProduto(pergunta, p){
   const q = pergunta.toLowerCase();
@@ -753,13 +845,7 @@ function responderChatProduto(pergunta, p){
   }
   return `Posso te ajudar com o <b>${nome}</b>! Ele custa <b>R$ ${preco}</b>, tamanhos: ${tamanhos}, cores: ${cores}. Pergunte por tamanho, cor, preço ou frete.`;
 }
-function comprarProduto(id){
-  const p = produtos.find(x=>x.id===id); if(!p) return;
-  const msg = `Ola! Quero comprar ${p.nome} - Tamanho: ${p.tamanhoSel||''} - Cor: ${p.corSel||''} - R$ ${p.preco} - Link: ${location.origin}/?loja=${encodeURIComponent(slug)}`;
-  const zap = lojaConfig.whatsapp || '';
-  if(zap){ window.open('https://wa.me/55' + zap.replace(/[^0-9]/g,'') + '?text=' + encodeURIComponent(msg), '_blank'); }
-  else { alert('Para comprar: ' + msg + ' - Fale com a loja no WhatsApp.'); }
-}
+function comprarProduto(id){ abrirCheckout(id); }
 
 // ===== LOGIN / CRIAR LOJA - PAGINA PRINCIPAL =====
 function abrirLoginPlataforma(){ document.getElementById('modalLoginPlataforma').style.display='flex'; }
