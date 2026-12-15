@@ -148,6 +148,15 @@
     </div>
     <p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:10px">Sem cartão. Você cria, testa e só depois decide.</p>
   </section>
+
+  <!-- ADMIN DA PLATAFORMA CHATSHOP - CONECTAR MERCADO PAGO DA PLATAFORMA -->
+  <section style="max-width:520px;margin:14px auto;padding:14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:16px;text-align:center">
+    <b style="font-size:14px">Admin do ChatShop</b>
+    <p style="font-size:12px;color:#1e40af;line-height:1.5;margin:6px 0 6px">Conectar a conta do Mercado Pago da plataforma ChatShop para receber da plataforma.</p>
+    <p id="adminPrincipalPlat" style="font-size:12px;color:#111827;font-weight:800;margin:0 0 4px">Administrador principal: nao definido</p>
+    <p id="statusMPPlataforma" style="font-size:12px;color:#065f46;font-weight:700;margin:0 0 10px">Plataforma ainda nao conectada.</p>
+    <button onclick="abrirMPPlataforma()" style="background:#009ee3;color:#fff;border:0;padding:12px 18px;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer">Integrar ChatShop com Mercado Pago →</button>
+  </section>
 </div>
 
 <!-- LOJA PRONTA - SO PRODUTOS PARA O CLIENTE -->
@@ -292,6 +301,38 @@
   </div>
 </div>
 
+
+<!-- MERCADO PAGO DA PLATAFORMA CHATSHOP - SO ADMIN DA PLATAFORMA -->
+<div id="modalMPPlataforma" class="modal">
+  <div class="modal-caixa">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">Mercado Pago da plataforma</b><button onclick="fecharMPPlataforma()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:700">X</button></div>
+    <p style="font-size:13px;color:#4b5563;line-height:1.5;margin:0 0 12px">Aqui voce, admin do ChatShop, conecta a sua conta do Mercado Pago da plataforma. Se voce ja esta logado no Mercado Pago no celular ou computador, e so tocar em Conectar.</p>
+    <div class="campo"><label>E-mail do administrador principal da plataforma (travado)</label><input id="mpPlatEmail" type="email" placeholder="jeanaguiar636@gmail.com"></div>
+    <div class="campo"><label>Access Token / Chave do Mercado Pago da plataforma</label><input id="mpPlatToken" placeholder="APP_USR-... cole aqui"></div>
+    <div class="campo"><label>Chave Pix da plataforma</label><input id="mpPlatPix" placeholder="Sua chave Pix da plataforma"></div>
+    <div style="display:flex;gap:8px">
+      <button onclick="conectarMPPlataforma()" style="flex:1;background:#009ee3;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Conectar com Mercado Pago</button>
+      <button onclick="salvarMPPlataforma()" style="flex:1;background:#059669;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Salvar</button>
+    </div>
+    <p id="statusMPPlataformaModal" style="font-size:11px;color:#065f46;text-align:center;margin:10px 0 0"></p>
+  </div>
+</div>
+
+
+<!-- ESQUECI MINHA SENHA / CONTA PERDIDA - RECUPERAR SENHA -->
+<div id="modalRecuperar" class="modal">
+  <div class="modal-caixa">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">Esqueci minha senha</b><button onclick="fecharRecuperar()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:700">X</button></div>
+    <p style="font-size:13px;color:#4b5563;line-height:1.5;margin:0 0 10px">Coloque o e-mail da sua conta e uma senha nova. Se a conta existir nesse celular, a senha vai ser trocada na hora.</p>
+    <p id="tipoRecuperarTexto" style="font-size:12px;color:#065f46;font-weight:700;margin:0 0 10px"></p>
+    <div class="campo"><label>E-mail da conta</label><input id="recEmail" type="email" placeholder="voce@email.com"></div>
+    <div class="campo"><label>Nova senha</label><input id="recSenha" type="password" placeholder="Nova senha"></div>
+    <div class="campo"><label>Confirmar nova senha</label><input id="recSenha2" type="password" placeholder="Repita a nova senha"></div>
+    <button onclick="recuperarSenha()" style="width:100%;background:#059669;color:#fff;border:0;padding:13px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Recuperar senha e entrar</button>
+    <p style="font-size:11px;color:#9ca3af;text-align:center;margin:10px 0 0">Conta perdida porque trocou de celular? A conta fica salva no navegador. Se trocou de celular, crie a conta de novo com o mesmo e-mail e senha que voce lembra.</p>
+  </div>
+</div>
+
 <!-- LOGIN / CRIAR LOJA - PAGINA PRINCIPAL -->
 <div id="modalLoginPlataforma" class="modal">
   <div class="modal-caixa">
@@ -303,7 +344,8 @@
       <button onclick="criarLojaDoLogin()" style="flex:1;background:#e11d48;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Criar Loja</button>
       <button onclick="fazerLoginPlataforma()" style="flex:1;background:#059669;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Login</button>
     </div>
-    <p style="font-size:11px;color:#9ca3af;text-align:center;margin:10px 0 0">Login entra na sua loja pronta. Criar Loja abre o formulario aqui na pagina principal.</p>
+    <p style="text-align:center;margin:10px 0 0"><a onclick="abrirRecuperar('lojista')" style="color:#2563eb;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline">Esqueci minha senha / Conta perdida</a></p>
+    <p style="font-size:11px;color:#9ca3af;text-align:center;margin:6px 0 0">Login entra na sua loja pronta. Criar Loja abre o formulario aqui na pagina principal.</p>
   </div>
 </div>
 
@@ -327,7 +369,8 @@
           <button onclick="criarContaCliente()" style="flex:1;background:#e11d48;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Criar Conta</button>
           <button onclick="fazerLoginCliente()" style="flex:1;background:#059669;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Login</button>
         </div>
-        <p style="font-size:11px;color:#9ca3af;text-align:center;margin:8px 0 0">Novo aqui? Toque em Criar Conta. Ja tem conta? Toque em Login.</p>
+        <p style="text-align:center;margin:8px 0 0"><a onclick="abrirRecuperar('cliente')" style="color:#2563eb;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline">Esqueci minha senha / Conta perdida</a></p>
+        <p style="font-size:11px;color:#9ca3af;text-align:center;margin:6px 0 0">Novo aqui? Toque em Criar Conta. Ja tem conta? Toque em Login.</p>
       </div>
       <div id="areaAdmin" style="display:none">
         <p style="font-size:13px;color:#4b5563;line-height:1.5;margin:0 0 10px">Area do lojista. Use o e-mail e a senha que voce usou para criar a loja.</p>
@@ -337,6 +380,7 @@
           <button onclick="criarContaLojista()" style="flex:1;background:#e11d48;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Criar Conta</button>
           <button onclick="fazerLoginLojista()" style="flex:1;background:#059669;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Login</button>
         </div>
+        <p style="text-align:center;margin:8px 0 0"><a onclick="abrirRecuperar('lojista')" style="color:#2563eb;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline">Esqueci minha senha / Conta perdida</a></p>
       </div>
     </div>
 
@@ -732,6 +776,131 @@ function atualizarPagamentoCheckout(){
   }
 }
 
+
+
+// ===== ADMINISTRADOR PRINCIPAL DA PLATAFORMA CHATSHOP - TRAVADO =====
+const PLATFORM_ADMIN_EMAIL = 'jeanaguiar636@gmail.com';
+function getAdminPrincipal(){ return PLATFORM_ADMIN_EMAIL; }
+function atualizarAdminPrincipal(){
+  const admin = getAdminPrincipal();
+  const el = document.getElementById('adminPrincipalPlat'); if(el) el.textContent = 'Administrador principal: ' + PLATFORM_ADMIN_EMAIL;
+}
+
+
+// ===== ESQUECI MINHA SENHA / CONTA PERDIDA =====
+let tipoRecuperar = 'lojista';
+function abrirRecuperar(tipo){
+  tipoRecuperar = tipo || 'lojista';
+  const txt = document.getElementById('tipoRecuperarTexto');
+  if(txt) txt.textContent = tipoRecuperar==='cliente' ? 'Recuperando conta de Cliente' : 'Recuperando conta de Lojista / Admin principal';
+  // Preenche com email ja digitado se tiver
+  try{
+    const e1 = document.getElementById('loginPlatEmail')?.value || document.getElementById('adminEmail')?.value || document.getElementById('contaEmail')?.value || '';
+    if(e1) document.getElementById('recEmail').value = e1;
+  }catch(e){}
+  document.getElementById('modalRecuperar').style.display='flex';
+}
+function fecharRecuperar(){ document.getElementById('modalRecuperar').style.display='none'; }
+function recuperarSenha(){
+  const email = document.getElementById('recEmail').value.trim();
+  const s1 = document.getElementById('recSenha').value;
+  const s2 = document.getElementById('recSenha2').value;
+  if(!email) return alert('Coloque o e-mail da sua conta.');
+  if(!s1) return alert('Coloque a nova senha.');
+  if(s1!==s2) return alert('As senhas novas nao sao iguais.');
+  let achou = false;
+  // Admin principal da plataforma
+  if(email.toLowerCase()===PLATFORM_ADMIN_EMAIL.toLowerCase()){
+    // Procura loja desse admin principal em todas as lojas salvas
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if(k && k.startsWith('chatshop_owner_')){
+        try{
+          const dono = JSON.parse(localStorage.getItem(k)||'null');
+          if(dono && dono.email.toLowerCase()===email.toLowerCase()){
+            dono.senha = s1; localStorage.setItem(k, JSON.stringify(dono)); achou = true;
+          }
+        }catch(e){}
+      }
+    }
+  }
+  // Lojista da loja atual
+  if(!achou && tipoRecuperar!=='cliente'){
+    try{
+      const dono = JSON.parse(localStorage.getItem('chatshop_owner_'+slug)||'null');
+      if(dono && dono.email.toLowerCase()===email.toLowerCase()){
+        dono.senha = s1; localStorage.setItem('chatshop_owner_'+slug, JSON.stringify(dono)); achou = true;
+      }
+    }catch(e){}
+    // Se esta na plataforma, procura em todas as lojas
+    if(!achou){
+      for(let i=0;i<localStorage.length;i++){
+        const k = localStorage.key(i);
+        if(k && k.startsWith('chatshop_owner_')){
+          try{
+            const dono = JSON.parse(localStorage.getItem(k)||'null');
+            if(dono && dono.email.toLowerCase()===email.toLowerCase()){
+              dono.senha = s1; localStorage.setItem(k, JSON.stringify(dono)); achou = true; break;
+            }
+          }catch(e){}
+        }
+      }
+    }
+  }
+  // Cliente
+  if(!achou){
+    try{
+      let clientes = JSON.parse(localStorage.getItem('chatshop_clientes_'+slug)||'[]');
+      const idx = clientes.findIndex(c=>c.email.toLowerCase()===email.toLowerCase());
+      if(idx>=0){ clientes[idx].senha = s1; localStorage.setItem('chatshop_clientes_'+slug, JSON.stringify(clientes)); achou = true; }
+    }catch(e){}
+  }
+  if(!achou) return alert('Nao achei conta com esse e-mail nesse celular. Se voce trocou de celular, a conta ficou no celular antigo. Crie a conta de novo com o mesmo e-mail.');
+  fecharRecuperar();
+  alert('Senha recuperada! Agora faca Login com a senha nova.');
+}
+
+// ===== MERCADO PAGO DA PLATAFORMA CHATSHOP - SO ADMIN DA PLATAFORMA =====
+function getMPPlataforma(){ try{ return JSON.parse(localStorage.getItem('chatshop_platform_mp')||'null'); }catch(e){ return null; } }
+function atualizarStatusMPPlataforma(){
+  atualizarAdminPrincipal();
+  const mp = getMPPlataforma();
+  const el = document.getElementById('statusMPPlataforma'); if(el) el.textContent = (mp && mp.token) ? 'Plataforma conectada no Mercado Pago. Pix: ' + (mp.pix||'') : 'Plataforma ainda nao conectada.';
+  const el2 = document.getElementById('statusMPPlataformaModal'); if(el2 && mp && mp.token) el2.textContent = 'Conectado.';
+}
+function abrirMPPlataforma(){
+  const admin = getAdminPrincipal();
+  const inpEmail = document.getElementById('mpPlatEmail');
+  inpEmail.value = PLATFORM_ADMIN_EMAIL;
+  inpEmail.readOnly = true;
+  inpEmail.style.background = '#f3f4f6';
+  const mp = getMPPlataforma();
+  document.getElementById('mpPlatToken').value = mp ? (mp.token||'') : '';
+  document.getElementById('mpPlatPix').value = mp ? (mp.pix||'') : '';
+  document.getElementById('modalMPPlataforma').style.display='flex';
+  atualizarStatusMPPlataforma();
+}
+function fecharMPPlataforma(){ document.getElementById('modalMPPlataforma').style.display='none'; }
+function conectarMPPlataforma(){
+  window.open('https://www.mercadopago.com.br/developers/panel/credentials', '_blank');
+  document.getElementById('statusMPPlataformaModal').textContent = 'Abriu o Mercado Pago. Faca login la, copie seu Access Token da plataforma e cole aqui, depois toque em Salvar.';
+}
+function salvarMPPlataforma(){
+  const emailAdmin = document.getElementById('mpPlatEmail').value.trim();
+  const token = document.getElementById('mpPlatToken').value.trim();
+  const pix = document.getElementById('mpPlatPix').value.trim();
+  if(!emailAdmin) return alert('Coloque o e-mail do administrador principal da plataforma.');
+  const adminAtual = getAdminPrincipal();
+  if(adminAtual && adminAtual.toLowerCase()!==emailAdmin.toLowerCase()) return alert('So o administrador principal (' + adminAtual + ') pode conectar o Mercado Pago da plataforma.');
+  // Travado - nao deixa outro email virar admin principal
+  if(emailAdmin.toLowerCase()!==PLATFORM_ADMIN_EMAIL.toLowerCase()) return alert('So o administrador principal (' + PLATFORM_ADMIN_EMAIL + ') pode conectar o Mercado Pago da plataforma.');
+  if(!token) return alert('Cole o Access Token do Mercado Pago da plataforma.');
+  localStorage.setItem('chatshop_platform_mp', JSON.stringify({token, pix, conectado:true}));
+  atualizarStatusMPPlataforma();
+  fecharMPPlataforma();
+  alert('Mercado Pago da plataforma conectado!');
+}
+
 // ===== CHAT - VOZ DO NAVEGADOR + CARTAO DO PRODUTO COM LINK PARA CHECKOUT =====
 let vozChatAtiva = true;
 function toggleVozChat(){
@@ -980,7 +1149,7 @@ function renderMenuLateral(){
 }
 // Atualiza o menu junto com o render
 const _renderMenuOriginal = render;
-render = function(){ try{atualizarBadgeCarrinho();}catch(e){} _renderMenuOriginal(); try{ renderMenuLateral(); }catch(e){} };
+render = function(){ try{atualizarBadgeCarrinho();}catch(e){} try{atualizarStatusMPPlataforma();}catch(e){} _renderMenuOriginal(); try{ renderMenuLateral(); }catch(e){} };
 
 // ===== CHATBOT POR PRODUTO - CADA PRODUTO RESPONDE COM OS DADOS DELE =====
 let chatProdutoId = null;
