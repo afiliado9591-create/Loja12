@@ -1,18 +1,18 @@
-/* ChatShop - home do modelo enviado */
+/* ChatShop - home corrigida */
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f8f7f5;color:#1f2937}
-.topo-loja{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.topo-loja{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #eee;display:flex;align-items:center;gap:8px;padding:9px 12px}
 .menu{border:0;background:transparent;font-size:22px;cursor:pointer}
 .logo-loja{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-.logo-circulo{width:40px;height:40px;border-radius:999px;background:#111827;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.logo-circulo{width:38px;height:38px;border-radius:999px;background:#111827;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
 .nome-loja{display:flex;flex-direction:column;min-width:0}
-.nome-loja span{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize}
+.nome-loja span{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize}
 .nome-loja small{font-size:11px;color:#9ca3af}
-.btn-minha-loja{background:#111827;color:#fff;text-decoration:none;font-size:12px;font-weight:700;padding:9px 12px;border-radius:999px;white-space:nowrap}
-.btn-minha-loja.grande{display:inline-block;padding:12px 18px}
-.btn-admin-top{display:flex;align-items:center;gap:4px;background:#f3f4f6;text-decoration:none;color:#111827;font-size:12px;font-weight:600;padding:9px 10px;border-radius:999px}
-.btn-admin-top span{font-size:12px}
-.sacola{border:0;background:#fdf2f8;color:#e11d48;width:40px;height:40px;border-radius:999px;position:relative;cursor:pointer;font-size:18px}
+/* MINHA LOJA PEQUENO NO CABECALHO - nunca grande */
+.btn-minha-loja{ text-decoration:none;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.btn-minha-pequeno{background:#111827;color:#fff;font-size:11px;padding:6px 10px;border-radius:999px}
+.btn-admin-top{display:flex;align-items:center;gap:4px;background:#f3f4f6;text-decoration:none;color:#111827;font-size:11px;font-weight:600;padding:7px 9px;border-radius:999px}
+.sacola{border:0;background:#fdf2f8;color:#e11d48;width:38px;height:38px;border-radius:999px;position:relative;cursor:pointer;font-size:17px}
 .badge{position:absolute;top:-2px;right:-2px;background:#e11d48;color:#fff;font-size:10px;font-weight:800;width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center}
 .hero-chatshop{max-width:720px;margin:18px auto;background:#fff;border:1px solid #eee;border-radius:16px;padding:20px}
 .hero-chatshop h1{margin:0 0 4px;font-size:28px}
@@ -24,14 +24,16 @@ body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;bac
 .toogle-admin button{border:1px solid #e5e7eb;background:#fff;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer}
 .dica{text-align:center;font-size:12px;color:#6b7280;padding:0 16px}
 .lista-produtos{max-width:1100px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:20px}
-/* PRODUTOS ROLAM PARA CIMA, UM ABAIXO DO OUTRO */
 .card-produto{background:#fff;border:1px solid #eee;border-radius:18px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-/* IMAGEM COMPACTA - 300px, NAO GRANDE */
 .fotos-carrossel{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:300px;background:#f3f4f6}
 .fotos-carrossel::-webkit-scrollbar{display:none}
 .fotos-carrossel img{width:100%;height:100%;object-fit:cover;flex:none;scroll-snap-align:center}
-.btn-share{position:absolute;top:12px;left:12px;width:38px;height:38px;border-radius:999px;border:2px solid #fff;background:#111827;color:#fff;cursor:pointer;z-index:2}
-.btn-ouvir{position:absolute;top:12px;right:12px;background:#e11d48;color:#fff;border:2px solid #fff;padding:8px 12px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;z-index:2}
+/* BOTAO COMPARTILHAR PRETO - MODELO BONITO */
+.btn-share{position:absolute;top:12px;left:12px;z-index:2;display:flex;align-items:center;gap:6px;background:#111827;color:#fff;border:2px solid #fff;border-radius:999px;padding:7px 11px 7px 8px;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.28), 0 1px 3px rgba(0,0,0,.2);letter-spacing:.1px;transition:transform .15s ease, background .15s ease}
+.btn-share:hover{transform:scale(1.04);background:#000}
+.btn-share svg{flex:none}
+.btn-share span{white-space:nowrap}
+.btn-ouvir{position:absolute;top:12px;right:12px;background:#e11d48;color:#fff;border:2px solid #fff;padding:8px 12px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;z-index:2;box-shadow:0 4px 12px rgba(0,0,0,.22)}
 .dots{display:flex;gap:6px;justify-content:center;padding:10px 0 2px}
 .dot{width:6px;height:6px;border-radius:999px;background:#e5e7eb;display:block}
 .dot.ativo{width:16px;background:#e11d48}
@@ -46,7 +48,6 @@ body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;bac
 .acoes-cliente{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn-duvidas{background:#fdf2f8;color:#be185d;border:0;padding:11px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer}
 .btn-comprar{background:#e11d48;color:#fff;border:0;padding:11px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;width:100%}
-/* BOTOES DE EDICAO PEQUENOS - NAO GRANDES */
 .barra-admin{display:flex;flex-wrap:wrap;gap:6px;background:#111827;padding:8px}
 .barra-admin button{border:0;padding:5px 9px;border-radius:6px;font-size:10px;font-weight:800;color:#fff;cursor:pointer}
 .b-editar{background:#2563eb}.b-bump{background:#db2777}.b-chat{background:#059669}.b-promo{background:#f59e0b}.b-excluir{background:#dc2626}
