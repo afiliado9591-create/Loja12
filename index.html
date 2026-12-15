@@ -234,14 +234,20 @@
         <div class="campo"><label>Seu nome</label><input id="contaNome" placeholder="Seu nome"></div>
         <div class="campo"><label>E-mail</label><input id="contaEmail" type="email" placeholder="voce@email.com"></div>
         <div class="campo"><label>Senha</label><input id="contaSenha" type="password" placeholder="********"></div>
-        <button class="btn-comprar" onclick="entrarComoCliente()">Entrar / Criar conta de cliente</button>
-        <p style="font-size:11px;color:#9ca3af;text-align:center;margin:8px 0 0">Se ja tem conta, usa o mesmo e-mail e senha. Se nao tem, criamos na hora.</p>
+        <div style="display:flex;gap:8px">
+          <button onclick="criarContaCliente()" style="flex:1;background:#e11d48;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Criar Conta</button>
+          <button onclick="fazerLoginCliente()" style="flex:1;background:#059669;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Login</button>
+        </div>
+        <p style="font-size:11px;color:#9ca3af;text-align:center;margin:8px 0 0">Novo aqui? Toque em Criar Conta. Ja tem conta? Toque em Login.</p>
       </div>
       <div id="areaAdmin" style="display:none">
         <p style="font-size:13px;color:#4b5563;line-height:1.5;margin:0 0 10px">Area do lojista. Use o e-mail e a senha que voce usou para criar a loja.</p>
         <div class="campo"><label>E-mail da loja</label><input id="adminEmail" type="email" placeholder="E-mail da loja"></div>
         <div class="campo"><label>Senha da loja</label><input id="adminSenha" type="password" placeholder="********"></div>
-        <button class="btn-comprar" onclick="entrarComoAdmin()" style="background:#111827">Entrar como lojista</button>
+        <div style="display:flex;gap:8px">
+          <button onclick="criarContaLojista()" style="flex:1;background:#e11d48;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Criar Conta</button>
+          <button onclick="fazerLoginLojista()" style="flex:1;background:#059669;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Login</button>
+        </div>
       </div>
     </div>
 
@@ -615,6 +621,66 @@ function gerarCodigoAfiliado(nome){
   const base = (nome||'cliente').replace(/[^a-zA-Z]/g,'').substring(0,3).toUpperCase() || 'CLI';
   return base + Math.floor(1000 + Math.random()*9000);
 }
+
+function criarContaCliente(){
+  const nome = document.getElementById('contaNome').value.trim();
+  const email = document.getElementById('contaEmail').value.trim();
+  const senha = document.getElementById('contaSenha').value.trim();
+  if(!nome || !email || !senha) return alert('Preencha nome, e-mail e senha para criar sua conta.');
+  let clientes = [];
+  try{ clientes = JSON.parse(localStorage.getItem('chatshop_clientes_'+slug)||'[]'); }catch(e){}
+  const existente = clientes.find(c=>c.email.toLowerCase()===email.toLowerCase());
+  if(existente) return alert('Voce ja tem conta com esse e-mail. Toque em Login.');
+  const novo = {nome, email, senha, codigo: gerarCodigoAfiliado(nome)};
+  clientes.push(novo);
+  localStorage.setItem('chatshop_clientes_'+slug, JSON.stringify(clientes));
+  localStorage.setItem('chatshop_conta_'+slug, JSON.stringify({tipo:'cliente', nome: novo.nome, email: novo.email, codigo: novo.codigo}));
+  atualizarAdminPorConta(); fecharMinhaConta(); render();
+  alert('Conta criada! Bem-vindo, ' + novo.nome + '! Seu link de afiliado esta em Minha Conta.');
+}
+function fazerLoginCliente(){
+  const nome = document.getElementById('contaNome').value.trim();
+  const email = document.getElementById('contaEmail').value.trim();
+  const senha = document.getElementById('contaSenha').value.trim();
+  if(!email || !senha) return alert('Coloque seu e-mail e senha para fazer Login.');
+  let clientes = [];
+  try{ clientes = JSON.parse(localStorage.getItem('chatshop_clientes_'+slug)||'[]'); }catch(e){}
+  const existente = clientes.find(c=>c.email.toLowerCase()===email.toLowerCase());
+  if(!existente) return alert('Nao tem conta com esse e-mail. Toque em Criar Conta.');
+  if(existente.senha!==senha) return alert('Senha incorreta.');
+  localStorage.setItem('chatshop_conta_'+slug, JSON.stringify({tipo:'cliente', nome: existente.nome, email: existente.email, codigo: existente.codigo}));
+  atualizarAdminPorConta(); fecharMinhaConta(); render();
+  alert('Bem-vindo de volta, ' + existente.nome + '!');
+}
+function criarContaLojista(){
+  const email = document.getElementById('adminEmail').value.trim();
+  const senha = document.getElementById('adminSenha').value.trim();
+  if(!email || !senha) return alert('Coloque o e-mail e a senha para criar a conta do lojista.');
+  let dono = null;
+  try{ dono = JSON.parse(localStorage.getItem('chatshop_owner_'+slug)||'null'); }catch(e){}
+  if(dono) return alert('Essa loja ja tem lojista. Toque em Login.');
+  localStorage.setItem('chatshop_owner_'+slug, JSON.stringify({email, senha, nome: email.split('@')[0]}));
+  localStorage.setItem('chatshop_admin','1');
+  localStorage.setItem('chatshop_minha_loja', slug);
+  localStorage.setItem('chatshop_conta_'+slug, JSON.stringify({tipo:'admin', nome: email.split('@')[0], email}));
+  atualizarAdminPorConta(); fecharMinhaConta(); render();
+  alert('Conta do lojista criada!');
+}
+function fazerLoginLojista(){
+  const email = document.getElementById('adminEmail').value.trim();
+  const senha = document.getElementById('adminSenha').value.trim();
+  if(!email || !senha) return alert('Coloque o e-mail e a senha da loja para fazer Login.');
+  let dono = null;
+  try{ dono = JSON.parse(localStorage.getItem('chatshop_owner_'+slug)||'null'); }catch(e){}
+  if(!dono) return alert('Nao tem conta de lojista ainda. Toque em Criar Conta.');
+  if(dono.email.toLowerCase()!==email.toLowerCase() || dono.senha!==senha) return alert('E-mail ou senha do lojista incorretos.');
+  localStorage.setItem('chatshop_admin','1');
+  localStorage.setItem('chatshop_minha_loja', slug);
+  localStorage.setItem('chatshop_conta_'+slug, JSON.stringify({tipo:'admin', nome: dono.nome||'Lojista', email: dono.email}));
+  atualizarAdminPorConta(); fecharMinhaConta(); render();
+  alert('Bem-vindo, lojista!');
+}
+
 function entrarComoCliente(){
   const nome = document.getElementById('contaNome').value.trim();
   const email = document.getElementById('contaEmail').value.trim();
