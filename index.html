@@ -53,7 +53,7 @@
   </div>
   <!-- SO PARA ADMIN NA LOJA PRONTA - CLIENTE NAO VE -->
   <a class="btn-minha-loja btn-minha-pequeno" id="btnMinhaLoja" href="/?loja=minha-loja" style="display:none">🏪 Minha Loja</a>
-  <a class="btn-admin-top" id="btnAdminTop" href="admin.html" style="display:none">👤<span>Admin</span></a>
+  <button class="btn-admin-top" id="btnMinhaConta" onclick="abrirMinhaConta()" style="display:flex">👤<span id="txtMinhaConta">Minha Conta</span></button>
   <button class="sacola">🛍️<span class="badge">1</span></button>
 </header>
 
@@ -217,6 +217,81 @@
   </div>
 </div>
 
+
+<!-- MODAL MINHA CONTA - CADA LOJA TEM O SEU -->
+<div id="modalConta" class="modal">
+  <div class="modal-caixa">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b id="contaTitulo" style="font-size:17px">Minha Conta</b><button onclick="fecharMinhaConta()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:700">X</button></div>
+
+    <!-- NAO LOGADO - LOGIN OU CRIAR CONTA -->
+    <div id="contaLogin">
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button id="tabCliente" onclick="trocarAbaConta('cliente')" style="flex:1;background:#111827;color:#fff;border:0;padding:10px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Sou Cliente</button>
+        <button id="tabAdmin" onclick="trocarAbaConta('admin')" style="flex:1;background:#f3f4f6;border:0;padding:10px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Sou Lojista</button>
+      </div>
+      <div id="areaCliente">
+        <p style="font-size:13px;color:#4b5563;line-height:1.5;margin:0 0 10px">Entre ou crie sua conta de cliente para ver seus pedidos e pegar seu link de afiliado.</p>
+        <div class="campo"><label>Seu nome</label><input id="contaNome" placeholder="Seu nome"></div>
+        <div class="campo"><label>E-mail</label><input id="contaEmail" type="email" placeholder="voce@email.com"></div>
+        <div class="campo"><label>Senha</label><input id="contaSenha" type="password" placeholder="********"></div>
+        <button class="btn-comprar" onclick="entrarComoCliente()">Entrar / Criar conta de cliente</button>
+        <p style="font-size:11px;color:#9ca3af;text-align:center;margin:8px 0 0">Se ja tem conta, usa o mesmo e-mail e senha. Se nao tem, criamos na hora.</p>
+      </div>
+      <div id="areaAdmin" style="display:none">
+        <p style="font-size:13px;color:#4b5563;line-height:1.5;margin:0 0 10px">Area do lojista. Use o e-mail e a senha que voce usou para criar a loja.</p>
+        <div class="campo"><label>E-mail da loja</label><input id="adminEmail" type="email" placeholder="E-mail da loja"></div>
+        <div class="campo"><label>Senha da loja</label><input id="adminSenha" type="password" placeholder="********"></div>
+        <button class="btn-comprar" onclick="entrarComoAdmin()" style="background:#111827">Entrar como lojista</button>
+      </div>
+    </div>
+
+    <!-- LOGADO COMO ADMIN -->
+    <div id="contaAdmin" style="display:none">
+      <p style="font-size:13px;color:#065f46;font-weight:700;margin:0 0 4px">Logado como lojista</p>
+      <p id="adminNomeExibir" style="font-size:14px;font-weight:700;margin:0 0 12px"></p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button onclick="fecharMinhaConta();abrirNovoProduto()" style="background:#111827;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">+ Adicionar Produto</button>
+        <button onclick="fecharMinhaConta();abrirEditarLoja()" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">✏️ Editar Loja - nome, descricao, WhatsApp</button>
+        <button onclick="fecharMinhaConta();abrirNovoBlog()" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">📝 Criar Post do Blog</button>
+        <button onclick="fecharMinhaConta();abrirNovaPagina()" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">📄 Criar Pagina</button>
+        <button onclick="fecharMinhaConta();abrirPagina('frete')" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">🚚 Editar Politica de Frete</button>
+        <button onclick="fecharMinhaConta();abrirPagina('privacidade')" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">🔒 Editar Politica de Privacidade</button>
+        <button onclick="fecharMinhaConta();verMeusProdutos()" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">🛍️ Editar / Excluir Produtos - role a loja e toque em Editar</button>
+      </div>
+      <button onclick="sairConta()" style="width:100%;margin-top:12px;background:#fee2e2;color:#dc2626;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer">Sair da conta</button>
+    </div>
+
+    <!-- LOGADO COMO CLIENTE -->
+    <div id="contaCliente" style="display:none">
+      <p style="font-size:13px;color:#065f46;font-weight:700;margin:0 0 4px">Logado como cliente</p>
+      <p id="clienteNomeExibir" style="font-size:14px;font-weight:700;margin:0 0 12px"></p>
+      <div style="background:#fdf2f8;border:1px solid #fbcfe8;border-radius:14px;padding:12px;margin-bottom:12px">
+        <b style="font-size:13px">Seu link de afiliado</b>
+        <p style="font-size:12px;color:#4b5563;margin:4px 0 8px;line-height:1.4">Compartilhe e ganhe quando alguem comprar pelo seu link.</p>
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:9px 10px;font-size:12px;word-break:break-all" id="linkAfiliadoExibir"></div>
+        <button onclick="copiarLinkAfiliado()" style="width:100%;margin-top:8px;background:#e11d48;color:#fff;border:0;padding:10px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer">Copiar meu link de afiliado</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button onclick="fecharMinhaConta();verMeusPedidos()" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">📦 Meus Pedidos</button>
+        <button onclick="fecharMinhaConta();document.getElementById('view-loja').scrollIntoView()" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">🛍️ Continuar comprando</button>
+      </div>
+      <button onclick="sairConta()" style="width:100%;margin-top:12px;background:#fee2e2;color:#dc2626;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer">Sair da conta</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR LOJA -->
+<div id="modalLoja" class="modal">
+  <div class="modal-caixa">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">Editar Loja</b><button onclick="fecharModalLoja()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:700">X</button></div>
+    <div class="campo"><label>Nome da loja</label><input id="lojaNomeEditar" placeholder="Nome da loja"></div>
+    <div class="campo"><label>Descricao da loja</label><textarea id="lojaDescEditar" rows="3" placeholder="Ex: Moda feminina, roupas confortaveis..."></textarea></div>
+    <div class="campo"><label>WhatsApp da loja</label><input id="lojaZapEditar" placeholder="11999999999"></div>
+    <button class="btn-comprar" onclick="salvarLoja()">Salvar loja</button>
+    <button onclick="fecharModalLoja()" style="width:100%;margin-top:8px;background:#f3f4f6;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer">Cancelar</button>
+  </div>
+</div>
+
 <script>
 const params = new URLSearchParams(location.search);
 function slugDaUrl(){
@@ -232,8 +307,8 @@ const slug = lojaParam || 'chatshop';
 // ADMIN SO SE O LINK TIVER &admin=1 E O CELULAR FOR O DO DONO DA LOJA
 // LINK DO CLIENTE = chatshop.com.br/?loja=sua-loja  (SEM &admin=1) -> LIMPO, SEM NADA DE ADMIN
 // LINK DO ADMIN   = chatshop.com.br/?loja=sua-loja&admin=1 -> COM BOTOES DE EDITAR
-const isAdminMode = isLoja && params.get('admin')==='1' && localStorage.getItem('chatshop_admin')==='1' && localStorage.getItem('chatshop_minha_loja')===slug;
-const adminLogado = isAdminMode;
+let isAdminMode = isLoja && params.get('admin')==='1' && localStorage.getItem('chatshop_admin')==='1' && localStorage.getItem('chatshop_minha_loja')===slug;
+let adminLogado = isAdminMode;
 let verComoAdmin = isAdminMode;
 let editandoId = null;
 let tempImgs = ['','','',''];
@@ -255,6 +330,7 @@ function render(){
     document.getElementById('storeSub').textContent='Crie sua loja';
     if(btnMinha) btnMinha.style.display='none';
     if(btnAdminTop) btnAdminTop.style.display='none';
+    const btnContaPlat = document.getElementById('btnMinhaConta'); if(btnContaPlat) btnContaPlat.style.display='none';
     document.getElementById('modalProduto').style.display='none';
     return;
   }
@@ -268,6 +344,7 @@ function render(){
   const hrefLojaCliente = '/?loja=' + encodeURIComponent(slug);
   if(btnMinha){ btnMinha.style.display = isAdminMode ? 'inline-flex' : 'none'; btnMinha.href = hrefLojaAdmin; }
   if(btnAdminTop){ btnAdminTop.style.display = isAdminMode ? 'flex' : 'none'; btnAdminTop.href = 'admin.html?loja=' + encodeURIComponent(slug); }
+  const btnConta = document.getElementById('btnMinhaConta'); if(btnConta) btnConta.style.display='flex';
   const b2 = document.getElementById('btnMinhaLoja2'); if(b2) b2.href = hrefLojaAdmin;
   const toggle = document.getElementById('toggleAdminBar');
   if(toggle) toggle.style.display = isAdminMode ? 'flex' : 'none';
@@ -371,7 +448,7 @@ async function criarLoja(){
   if(!body.storeName||!body.ownerName||!body.email||!body.password){msg.textContent='Preencha tudo.';return;}
   let s=body.storeName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');
   try{ const r=await fetch('/api/criar-loja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const d=await r.json(); if(r.ok) s=d.slug; else {msg.textContent=d.error; return;} }catch(e){}
-  localStorage.setItem('chatshop_minha_loja', s); localStorage.setItem('chatshop_admin','1'); msg.style.color='green'; msg.textContent='Loja criada!';
+  localStorage.setItem('chatshop_minha_loja', s); localStorage.setItem('chatshop_admin','1'); try{ localStorage.setItem('chatshop_owner_'+s, JSON.stringify({email: body.email, senha: body.password, nome: body.ownerName, whatsapp: body.whatsapp})); }catch(e){} msg.style.color='green'; msg.textContent='Loja criada!';
   document.getElementById('areaMinhaLoja').style.display='block'; document.getElementById('btnMinhaLoja2').href='/?loja='+encodeURIComponent(s)+'&admin=1';
   setTimeout(()=>{ location.href='/?loja='+encodeURIComponent(s)+'&admin=1'; }, 600);
 }
@@ -496,6 +573,126 @@ function excluirBlog(id){ if(!isAdminMode) return; if(confirm('Excluir este post
 // chama renderPaginasEBlog junto com render
 const _renderOriginal = render;
 render = function(){ _renderOriginal(); renderPaginasEBlog(); };
+
+
+// ===== MINHA CONTA - CADA LOJA TEM A SUA =====
+let contaAtual = null;
+let lojaConfig = {nome: slug, descricao: 'Moda Feminina', whatsapp: ''};
+try{ const sc = JSON.parse(localStorage.getItem('chatshop_loja_'+slug)||'null'); if(sc) lojaConfig = sc; }catch(e){}
+function getConta(){ try{ return JSON.parse(localStorage.getItem('chatshop_conta_'+slug)||'null'); }catch(e){ return null; } }
+function atualizarAdminPorConta(){
+  contaAtual = getConta();
+  if(contaAtual && contaAtual.tipo==='admin'){ isAdminMode = true; adminLogado = true; verComoAdmin = true; }
+  else if(contaAtual && contaAtual.tipo==='cliente'){ isAdminMode = false; adminLogado = false; verComoAdmin = false; }
+  else { isAdminMode = isLoja && params.get('admin')==='1' && localStorage.getItem('chatshop_admin')==='1' && localStorage.getItem('chatshop_minha_loja')===slug; adminLogado = isAdminMode; verComoAdmin = isAdminMode; }
+  const txt = document.getElementById('txtMinhaConta');
+  if(txt){ if(contaAtual && contaAtual.tipo==='admin') txt.textContent = 'Minha Conta • Admin'; else if(contaAtual && contaAtual.tipo==='cliente') txt.textContent = 'Minha Conta • ' + (contaAtual.nome||'Cliente').split(' ')[0]; else txt.textContent = 'Minha Conta'; }
+}
+function abrirMinhaConta(){
+  atualizarAdminPorConta();
+  const conta = getConta();
+  document.getElementById('contaLogin').style.display = conta ? 'none' : 'block';
+  document.getElementById('contaAdmin').style.display = (conta && conta.tipo==='admin') ? 'block' : 'none';
+  document.getElementById('contaCliente').style.display = (conta && conta.tipo==='cliente') ? 'block' : 'none';
+  if(conta && conta.tipo==='admin'){ document.getElementById('adminNomeExibir').textContent = conta.nome + ' • ' + conta.email; }
+  if(conta && conta.tipo==='cliente'){
+    document.getElementById('clienteNomeExibir').textContent = conta.nome + ' • ' + conta.email;
+    const link = location.origin + '/?loja=' + encodeURIComponent(slug) + '&ref=' + encodeURIComponent(conta.codigo||'');
+    document.getElementById('linkAfiliadoExibir').textContent = link;
+  }
+  document.getElementById('modalConta').style.display='flex';
+}
+function fecharMinhaConta(){ document.getElementById('modalConta').style.display='none'; }
+function trocarAbaConta(aba){
+  document.getElementById('areaCliente').style.display = aba==='cliente' ? 'block' : 'none';
+  document.getElementById('areaAdmin').style.display = aba==='admin' ? 'block' : 'none';
+  document.getElementById('tabCliente').style.background = aba==='cliente' ? '#111827' : '#f3f4f6';
+  document.getElementById('tabCliente').style.color = aba==='cliente' ? '#fff' : '#111827';
+  document.getElementById('tabAdmin').style.background = aba==='admin' ? '#111827' : '#f3f4f6';
+  document.getElementById('tabAdmin').style.color = aba==='admin' ? '#fff' : '#111827';
+}
+function gerarCodigoAfiliado(nome){
+  const base = (nome||'cliente').replace(/[^a-zA-Z]/g,'').substring(0,3).toUpperCase() || 'CLI';
+  return base + Math.floor(1000 + Math.random()*9000);
+}
+function entrarComoCliente(){
+  const nome = document.getElementById('contaNome').value.trim();
+  const email = document.getElementById('contaEmail').value.trim();
+  const senha = document.getElementById('contaSenha').value.trim();
+  if(!nome || !email || !senha) return alert('Preencha nome, e-mail e senha para criar / entrar.');
+  // Se ja existe cliente com esse e-mail, entra. Se nao, cria.
+  let clientes = [];
+  try{ clientes = JSON.parse(localStorage.getItem('chatshop_clientes_'+slug)||'[]'); }catch(e){}
+  let existente = clientes.find(c=>c.email.toLowerCase()===email.toLowerCase());
+  if(existente){
+    if(existente.senha!==senha) return alert('Senha incorreta para esse e-mail.');
+    existente.nome = nome;
+  } else {
+    existente = {nome, email, senha, codigo: gerarCodigoAfiliado(nome)};
+    clientes.push(existente);
+    localStorage.setItem('chatshop_clientes_'+slug, JSON.stringify(clientes));
+  }
+  localStorage.setItem('chatshop_conta_'+slug, JSON.stringify({tipo:'cliente', nome: existente.nome, email: existente.email, codigo: existente.codigo}));
+  atualizarAdminPorConta(); fecharMinhaConta(); render();
+  alert('Bem-vindo, ' + existente.nome + '! Seu link de afiliado esta em Minha Conta.');
+}
+function entrarComoAdmin(){
+  const email = document.getElementById('adminEmail').value.trim();
+  const senha = document.getElementById('adminSenha').value.trim();
+  if(!email || !senha) return alert('Coloque o e-mail e a senha da loja.');
+  let dono = null;
+  try{ dono = JSON.parse(localStorage.getItem('chatshop_owner_'+slug)||'null'); }catch(e){}
+  if(dono && (dono.email.toLowerCase()!==email.toLowerCase() || dono.senha!==senha)){
+    return alert('E-mail ou senha do lojista incorretos para essa loja.');
+  }
+  if(!dono){
+    // Primeira vez logando como lojista nessa loja - salva como dono
+    localStorage.setItem('chatshop_owner_'+slug, JSON.stringify({email, senha, nome: email.split('@')[0]}));
+    dono = {email, senha, nome: email.split('@')[0]};
+  }
+  localStorage.setItem('chatshop_admin','1');
+  localStorage.setItem('chatshop_minha_loja', slug);
+  localStorage.setItem('chatshop_conta_'+slug, JSON.stringify({tipo:'admin', nome: dono.nome||'Lojista', email: dono.email}));
+  atualizarAdminPorConta(); fecharMinhaConta(); render();
+}
+function sairConta(){
+  localStorage.removeItem('chatshop_conta_'+slug);
+  // Se saiu o admin, limpa o flag de admin para essa loja nao ficar com botoes para o proximo
+  if(params.get('admin')!=='1'){ localStorage.removeItem('chatshop_admin'); }
+  atualizarAdminPorConta(); fecharMinhaConta(); render();
+}
+function copiarLinkAfiliado(){
+  const conta = getConta();
+  if(!conta || !conta.codigo) return alert('Entre como cliente para gerar seu link.');
+  const link = location.origin + '/?loja=' + encodeURIComponent(slug) + '&ref=' + encodeURIComponent(conta.codigo);
+  if(navigator.clipboard) navigator.clipboard.writeText(link);
+  alert('Link copiado: ' + link);
+}
+function verMeusPedidos(){ alert('Seus pedidos aparecerao aqui. Por enquanto, nenhum pedido registrado nessa loja.'); }
+function verMeusProdutos(){ document.getElementById('view-loja').scrollIntoView(); }
+function abrirEditarLoja(){
+  if(!isAdminMode) return alert('Entre como lojista em Minha Conta para editar a loja.');
+  document.getElementById('lojaNomeEditar').value = lojaConfig.nome || slug;
+  document.getElementById('lojaDescEditar').value = lojaConfig.descricao || '';
+  document.getElementById('lojaZapEditar').value = lojaConfig.whatsapp || '';
+  document.getElementById('modalLoja').style.display='flex';
+}
+function fecharModalLoja(){ document.getElementById('modalLoja').style.display='none'; }
+function salvarLoja(){
+  if(!isAdminMode) return;
+  lojaConfig.nome = document.getElementById('lojaNomeEditar').value.trim() || slug;
+  lojaConfig.descricao = document.getElementById('lojaDescEditar').value.trim();
+  lojaConfig.whatsapp = document.getElementById('lojaZapEditar').value.trim();
+  localStorage.setItem('chatshop_loja_'+slug, JSON.stringify(lojaConfig));
+  document.getElementById('storeNameTop').textContent = lojaConfig.nome;
+  document.getElementById('storeSub').textContent = lojaConfig.descricao || 'Moda Feminina';
+  fecharModalLoja(); render();
+}
+// Atualiza render para incluir conta
+const _renderContaOriginal = render;
+render = function(){ atualizarAdminPorConta(); _renderContaOriginal(); };
+// Se veio com ?ref=, guarda que o cliente veio por afiliado
+if(params.get('ref')){ try{ localStorage.setItem('chatshop_ref_'+slug, params.get('ref')); }catch(e){} }
 
 render();
 </script>
