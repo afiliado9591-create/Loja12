@@ -254,13 +254,22 @@
 </div>
 
 
-<!-- CARRINHO DE COMPRA - CLICOU NO PRODUTO DENTRO DO CHAT VAI PARA CA -->
+<!-- CARRINHO + CHECKOUT JUNTO - CLICOU NO CARRINHO JA CAI AQUI, SEM PULAR PAGINA -->
 <div id="modalCarrinho" class="modal">
-  <div class="modal-caixa" style="max-width:420px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:17px">🛍️ Carrinho</b><button onclick="fecharCarrinho()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:700">X</button></div>
-    <div id="listaCarrinho" style="display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto"></div>
+  <div class="modal-caixa" style="max-width:420px;max-height:92vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:17px">🛍️ Carrinho + Checkout</b><button onclick="fecharCarrinho()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:700">X</button></div>
+    <div id="listaCarrinho" style="display:flex;flex-direction:column;gap:10px;max-height:260px;overflow-y:auto"></div>
     <div id="totalCarrinho" style="display:flex;justify-content:space-between;font-size:14px;font-weight:800;margin:12px 0"></div>
-    <button onclick="irParaCheckoutCarrinho()" style="width:100%;background:#059669;color:#fff;border:0;padding:13px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Ir para Checkout →</button>
+    <div style="border-top:1px solid #eee;padding-top:10px">
+      <b style="font-size:13px">Finalizar pedido</b>
+      <div class="campo" style="margin-top:8px"><label>Seu nome</label><input id="ckNomeCarrinho" placeholder="Seu nome"></div>
+      <div class="campo"><label>WhatsApp</label><input id="ckZapCarrinho" placeholder="11999999999"></div>
+      <div class="campo"><label>CEP para frete</label><input id="ckCepCarrinho" placeholder="00000-000"></div>
+      <div class="campo"><label>Pagamento</label><select id="ckPagCarrinho" style="width:100%;padding:11px;border:1px solid #e5e7eb;border-radius:10px;font-size:13px"><option>Pix</option><option>Cartao</option><option>Dinheiro na entrega</option></select></div>
+      <div id="areaPagamentoCarrinho" style="margin-bottom:8px"></div>
+      <button id="btnFinalizarCarrinho" onclick="finalizarCarrinhoCheckout()" style="width:100%;background:#059669;color:#fff;border:0;padding:13px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Finalizar compra no WhatsApp →</button>
+      <button id="btnPagarMPCarrinho" onclick="pagarComMercadoPagoCarrinho()" style="display:none;width:100%;margin-top:8px;background:#009ee3;color:#fff;border:0;padding:13px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Pagar com Mercado Pago →</button>
+    </div>
     <button onclick="fecharCarrinho()" style="width:100%;margin-top:8px;background:#f3f4f6;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer">Continuar comprando</button>
   </div>
 </div>
@@ -472,7 +481,7 @@ function render(){
         <button class="btn-duvidas" onclick="abrirChatProduto(${p.id})">💬 Dúvidas</button>
         <button class="btn-comprar" onclick="adicionarAoCarrinho(${p.id})">🛒 Carrinho</button>
       </div>
-      <button onclick="abrirCheckout(${p.id})" style="width:100%;margin-top:8px;background:#059669;color:#fff;border:0;padding:11px;border-radius:12px;font-size:12px;font-weight:800;cursor:pointer">Comprar agora - Checkout →</button>
+
     </div>
     <div class="barra-admin" style="display:${isAdminMode && verComoAdmin ? 'flex' : 'none'}">
       <button class="b-editar" onclick="editarProduto(${p.id})">Editar</button>
@@ -799,15 +808,60 @@ function addCardProdutoChat(p){
       <b style="font-size:13px;display:block;cursor:pointer" onclick="adicionarAoCarrinho(${p.id})">${p.nome} - tocar para colocar no carrinho</b>
       <span style="font-size:12px;color:#4b5563">Tamanhos: ${(p.tamanhos||[]).join(', ')} • Cores: ${(p.cores||[]).join(', ')}</span><br>
       <b style="font-size:14px;color:#e11d48">R$ ${p.preco}</b>
-      <div style="display:flex;gap:6px;margin-top:8px">
-        <button onclick="adicionarAoCarrinho(${p.id})" style="flex:1;background:#e11d48;color:#fff;border:0;padding:10px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer">🛒 Carrinho</button>
-        <button onclick="abrirCheckout(${p.id})" style="flex:1;background:#059669;color:#fff;border:0;padding:10px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer">Checkout →</button>
+      <div style="margin-top:8px">
+        <button onclick="adicionarAoCarrinho(${p.id})" style="width:100%;background:#e11d48;color:#fff;border:0;padding:11px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer">🛒 Colocar no Carrinho</button>
       </div>
       <button onclick="fecharChatProduto();verProdutoCheckout(${p.id})" style="width:100%;margin-top:6px;background:#f3f4f6;border:0;padding:9px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer">Ver produto na loja</button>
     </div>`;
   box.appendChild(d); box.scrollTop = box.scrollHeight;
 }
 
+
+
+// ===== CARRINHO + CHECKOUT JUNTO - SEM PULAR PAGINA - BOTAO VERDE DE CONFIGURAR E SO DO LOJISTA =====
+function atualizarPagamentoCarrinho(){
+  const area = document.getElementById('areaPagamentoCarrinho'); if(!area) return;
+  const btnMP = document.getElementById('btnPagarMPCarrinho');
+  const btnWpp = document.getElementById('btnFinalizarCarrinho');
+  if(lojaConfig.pagamento==='mercadopago' && lojaConfig.mpToken){
+    area.innerHTML = '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:9px;font-size:12px;color:#1e40af"><b>Pagamento via Mercado Pago</b> - voce paga direto para o lojista.</div>';
+    if(btnMP) btnMP.style.display='block';
+    if(btnWpp) btnWpp.textContent = 'Ou finalizar no WhatsApp';
+  } else {
+    area.innerHTML = '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px;font-size:12px;color:#166534"><b>Pagamento via WhatsApp</b> - voce finaliza com o lojista no WhatsApp.</div>';
+    if(btnMP) btnMP.style.display='none';
+    if(btnWpp) btnWpp.textContent = 'Finalizar compra no WhatsApp →';
+  }
+}
+function finalizarCarrinhoCheckout(){
+  if(!carrinho.length) return alert('Seu carrinho esta vazio.');
+  const nome = document.getElementById('ckNomeCarrinho').value.trim();
+  const zapCli = document.getElementById('ckZapCarrinho').value.trim();
+  const cep = document.getElementById('ckCepCarrinho').value.trim();
+  const pag = document.getElementById('ckPagCarrinho').value;
+  if(!nome) return alert('Coloque seu nome para finalizar.');
+  const total = carrinho.reduce((s,i)=> s + (parseFloat(String(i.preco).replace(',','.'))||0)*(i.qtd||1), 0);
+  const msg = `Ola! Quero finalizar meu pedido:\n` + carrinho.map(i=>`${i.nome} - ${i.tamanho}/${i.cor} x${i.qtd} - R$ ${i.preco}`).join('\n') + `\nTotal: R$ ${total.toFixed(2).replace('.',',')}\nNome: ${nome}\nWhatsApp: ${zapCli}\nCEP: ${cep}\nPagamento: ${pag}`;
+  const zapLoja = lojaConfig.whatsapp || '';
+  fecharCarrinho();
+  carrinho = []; salvarCarrinho();
+  if(zapLoja) window.open('https://wa.me/55' + zapLoja.replace(/[^0-9]/g,'') + '?text=' + encodeURIComponent(msg), '_blank');
+  else alert(msg);
+}
+function pagarComMercadoPagoCarrinho(){
+  if(!carrinho.length) return alert('Seu carrinho esta vazio.');
+  const nome = document.getElementById('ckNomeCarrinho').value.trim();
+  if(!nome) return alert('Coloque seu nome para pagar com Mercado Pago.');
+  const total = carrinho.reduce((s,i)=> s + (parseFloat(String(i.preco).replace(',','.'))||0)*(i.qtd||1), 0);
+  window.open('https://www.mercadopago.com.br/', '_blank');
+  alert('Voce vai para o Mercado Pago do lojista para pagar R$ ' + total.toFixed(2).replace('.',',') + '. Chave Pix do lojista: ' + (lojaConfig.mpPix || 'ver com o lojista'));
+}
+// Abrir carrinho ja abre com checkout junto e ja atualiza pagamento do lojista
+const _abrirCarrinhoOriginal = abrirCarrinho;
+abrirCarrinho = function(){ _abrirCarrinhoOriginal(); atualizarPagamentoCarrinho(); };
+// Qualquer chamada antiga de abrirCheckout agora cai no carrinho + checkout, nao abre pagina separada
+function abrirCheckout(id){ if(id) adicionarAoCarrinho(id); else abrirCarrinho(); }
+function irParaCheckoutCarrinho(){ document.getElementById('ckNomeCarrinho').focus(); }
 
 // ===== CARRINHO - CLICOU NO PRODUTO DENTRO DO CHAT VAI PARA O CARRINHO =====
 let carrinho = [];
