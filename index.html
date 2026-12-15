@@ -54,6 +54,10 @@
   <!-- SO PARA ADMIN NA LOJA PRONTA - CLIENTE NAO VE -->
   <a class="btn-minha-loja btn-minha-pequeno" id="btnMinhaLoja" href="/?loja=minha-loja" style="display:none">🏪 Minha Loja</a>
   <button class="btn-admin-top" id="btnMinhaConta" onclick="abrirMinhaConta()" style="display:flex">👤<span id="txtMinhaConta">Minha Conta</span></button>
+  <div id="botoesPlataforma" style="display:none;gap:8px;align-items:center">
+    <button onclick="abrirLoginPlataforma()" style="background:#059669;color:#fff;border:0;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Login</button>
+    <button onclick="irParaCriarLoja()" style="background:#e11d48;color:#fff;border:0;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Criar Loja</button>
+  </div>
   <button class="sacola">🛍️<span class="badge">1</span></button>
 </header>
 
@@ -64,7 +68,8 @@
     <h1>Sua loja virtual<br>que vende <span style="color:#e11d48">sozinha</span><br>com IA automática</h1>
     <p class="lp-sub">Crie sua loja em minutos. Chatbot com IA atende, tira dúvidas e vende por você, 24h por dia. Sem mensalidade complicada, sem precisar saber programar.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
-      <a href="#criar" class="lp-cta">Criar minha loja grátis →</a>
+      <button onclick="irParaCriarLoja()" style="background:#e11d48;color:#fff;border:0;padding:13px 20px;border-radius:999px;font-size:14px;font-weight:800;cursor:pointer">Criar minha loja grátis →</button>
+      <button onclick="abrirLoginPlataforma()" style="background:#059669;color:#fff;border:0;padding:13px 20px;border-radius:999px;font-size:14px;font-weight:800;cursor:pointer">Login</button>
       <a href="/?loja=exemplo" class="lp-cta2">Ver loja exemplo</a>
     </div>
     <div class="lp-stats"><div><b>+1.000</b><span>lojas criadas</span></div><div><b>24h</b><span>IA vendendo</span></div><div><b>3 min</b><span>para criar</span></div></div>
@@ -218,6 +223,39 @@
 </div>
 
 
+
+<!-- CHATBOT POR PRODUTO - CADA PRODUTO TEM O SEU -->
+<div id="modalChatProduto" class="modal">
+  <div class="modal-caixa" style="max-width:420px;padding:0;overflow:hidden;display:flex;flex-direction:column;height:520px;max-height:88vh">
+    <div style="background:#111827;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center">
+      <img id="chatProdImg" src="" style="width:42px;height:42px;object-fit:cover;border-radius:10px;background:#fff">
+      <div style="flex:1;min-width:0"><b id="chatProdNome" style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Produto</b><span style="font-size:11px;color:#9ca3af">🤖 Assistente da loja • responde na hora</span></div>
+      <button onclick="fecharChatProduto()" style="border:0;background:#374151;color:#fff;width:30px;height:30px;border-radius:999px;cursor:pointer;font-weight:700">X</button>
+    </div>
+    <div id="chatMensagens" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f9fafb"></div>
+    <div id="chatBotoesRapidos" style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#fff;border-top:1px solid #eee"></div>
+    <div style="display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #eee">
+      <input id="chatInput" placeholder="Pergunte: tamanho, cor, preco, frete..." style="flex:1;padding:11px 12px;border:1px solid #e5e7eb;border-radius:999px;font-size:13px" onkeydown="if(event.key==='Enter') enviarChatProduto()">
+      <button onclick="enviarChatProduto()" style="background:#e11d48;color:#fff;border:0;width:42px;height:42px;border-radius:999px;cursor:pointer;font-size:16px">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN / CRIAR LOJA - PAGINA PRINCIPAL -->
+<div id="modalLoginPlataforma" class="modal">
+  <div class="modal-caixa">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">Entrar na sua loja</b><button onclick="fecharLoginPlataforma()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:700">X</button></div>
+    <p style="font-size:13px;color:#4b5563;line-height:1.5;margin:0 0 12px">Ja tem loja? Faca login para editar sua loja. Ainda nao tem? Crie sua loja gratis.</p>
+    <div class="campo"><label>E-mail da loja</label><input id="loginPlatEmail" type="email" placeholder="voce@email.com"></div>
+    <div class="campo"><label>Senha da loja</label><input id="loginPlatSenha" type="password" placeholder="********"></div>
+    <div style="display:flex;gap:8px">
+      <button onclick="criarLojaDoLogin()" style="flex:1;background:#e11d48;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Criar Loja</button>
+      <button onclick="fazerLoginPlataforma()" style="flex:1;background:#059669;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Login</button>
+    </div>
+    <p style="font-size:11px;color:#9ca3af;text-align:center;margin:10px 0 0">Login entra na sua loja pronta. Criar Loja abre o formulario aqui na pagina principal.</p>
+  </div>
+</div>
+
 <!-- MODAL MINHA CONTA - CADA LOJA TEM O SEU -->
 <div id="modalConta" class="modal">
   <div class="modal-caixa">
@@ -337,6 +375,7 @@ function render(){
     if(btnMinha) btnMinha.style.display='none';
     if(btnAdminTop) btnAdminTop.style.display='none';
     const btnContaPlat = document.getElementById('btnMinhaConta'); if(btnContaPlat) btnContaPlat.style.display='none';
+    const bp = document.getElementById('botoesPlataforma'); if(bp) bp.style.display='flex';
     document.getElementById('modalProduto').style.display='none';
     return;
   }
@@ -351,6 +390,7 @@ function render(){
   if(btnMinha){ btnMinha.style.display = isAdminMode ? 'inline-flex' : 'none'; btnMinha.href = hrefLojaAdmin; }
   if(btnAdminTop){ btnAdminTop.style.display = isAdminMode ? 'flex' : 'none'; btnAdminTop.href = 'admin.html?loja=' + encodeURIComponent(slug); }
   const btnConta = document.getElementById('btnMinhaConta'); if(btnConta) btnConta.style.display='flex';
+  const bp2 = document.getElementById('botoesPlataforma'); if(bp2) bp2.style.display='none';
   const b2 = document.getElementById('btnMinhaLoja2'); if(b2) b2.href = hrefLojaAdmin;
   const toggle = document.getElementById('toggleAdminBar');
   if(toggle) toggle.style.display = isAdminMode ? 'flex' : 'none';
@@ -372,14 +412,14 @@ function render(){
       <div class="linha"><span class="label">Cor</span><div class="chips">${p.cores.map(c=>`<button class="${c===p.corSel?'chip ativo':'chip'}" onclick="selCor(${p.id},'${c}')">${c}</button>`).join('')}</div></div>
       <div class="preco">R$ ${p.preco}</div>
       <div class="acoes-cliente">
-        <button class="btn-duvidas">💬 Dúvidas</button>
-        <button class="btn-comprar">🛒 Comprar</button>
+        <button class="btn-duvidas" onclick="abrirChatProduto(${p.id})">💬 Dúvidas</button>
+        <button class="btn-comprar" onclick="comprarProduto(${p.id})">🛒 Comprar</button>
       </div>
     </div>
     <div class="barra-admin" style="display:${isAdminMode && verComoAdmin ? 'flex' : 'none'}">
       <button class="b-editar" onclick="editarProduto(${p.id})">Editar</button>
       <button class="b-bump" onclick="editarBump(${p.id})">Order bump</button>
-      <button class="b-chat">Chat</button>
+      <button class="b-chat" onclick="abrirChatProduto(${p.id})">Chat</button>
       <button class="b-promo" onclick="editarPromo(${p.id})">Promoção</button>
       <button class="b-excluir" onclick="excluirProduto(${p.id})">Excluir</button>
     </div>
@@ -580,6 +620,104 @@ function excluirBlog(id){ if(!isAdminMode) return; if(confirm('Excluir este post
 const _renderOriginal = render;
 render = function(){ _renderOriginal(); renderPaginasEBlog(); };
 
+
+
+// ===== CHATBOT POR PRODUTO - CADA PRODUTO RESPONDE COM OS DADOS DELE =====
+let chatProdutoId = null;
+function abrirChatProduto(id){
+  const p = produtos.find(x=>x.id===id); if(!p) return;
+  chatProdutoId = id;
+  document.getElementById('chatProdNome').textContent = p.nome;
+  document.getElementById('chatProdImg').src = p.imgs[0]||'hero.jpg';
+  const box = document.getElementById('chatMensagens'); box.innerHTML='';
+  addMsgChat('Oi! Sou o assistente de <b>'+p.nome+'</b>. Pergunte sobre tamanho, cor, preço ou frete desse produto. Posso ajudar?', 'bot');
+  const rap = document.getElementById('chatBotoesRapidos');
+  rap.innerHTML = ['Tem no tamanho G?','Quais cores tem?','Qual o preço?','Como é o frete?','Quero comprar'].map(q=>`<button onclick="perguntaRapidaChat('${q}')" style="background:#f3f4f6;border:0;padding:7px 10px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">${q}</button>`).join('');
+  document.getElementById('modalChatProduto').style.display='flex';
+  setTimeout(()=>document.getElementById('chatInput').focus(), 100);
+}
+function fecharChatProduto(){ document.getElementById('modalChatProduto').style.display='none'; }
+function addMsgChat(html, quem){
+  const box = document.getElementById('chatMensagens');
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  d.style.cssText = quem==='bot' ? 'background:#fff;border:1px solid #eee;padding:9px 11px;border-radius:14px 14px 14px 4px;font-size:13px;max-width:88%;line-height:1.5;align-self:flex-start' : 'background:#111827;color:#fff;padding:9px 11px;border-radius:14px 14px 4px 14px;font-size:13px;max-width:88%;line-height:1.5;align-self:flex-end';
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+function perguntaRapidaChat(q){ document.getElementById('chatInput').value=q; enviarChatProduto(); }
+function enviarChatProduto(){
+  const inp = document.getElementById('chatInput');
+  const texto = inp.value.trim(); if(!texto) return;
+  const p = produtos.find(x=>x.id===chatProdutoId); if(!p) return;
+  addMsgChat(texto, 'user'); inp.value='';
+  setTimeout(()=>{ addMsgChat(responderChatProduto(texto, p), 'bot'); }, 400);
+}
+function responderChatProduto(pergunta, p){
+  const q = pergunta.toLowerCase();
+  const tamanhos = (p.tamanhos||[]).join(', ');
+  const cores = (p.cores||[]).join(', ');
+  const preco = p.preco;
+  const nome = p.nome;
+  const zap = lojaConfig.whatsapp || '';
+  // Tamanho
+  if(q.includes('tamanho') || q.includes('mede') || q.includes('serve') || q.includes(' g ') || q.includes(' p ') || q.includes(' m ') || q.includes(' gg') || q.includes('g1')){
+    // Se perguntou um tamanho especifico
+    for(const tm of (p.tamanhos||[])){ if(q.includes(tm.toLowerCase())){ return `Tem sim! <b>${nome}</b> tem no tamanho <b>${tm}</b>. Tamanhos disponiveis: ${tamanhos}. Qual cor voce quer? Cores: ${cores}.`; } }
+    return `Esse <b>${nome}</b> tem nos tamanhos: <b>${tamanhos}</b>. Qual tamanho voce usa?`;
+  }
+  if(q.includes('cor') || q.includes('cores') || q.includes('preto') || q.includes('verde') || q.includes('vermelho') || q.includes('rosa') || q.includes('bege')){
+    return `Cores disponiveis do <b>${nome}</b>: <b>${cores}</b>. Qual cor voce prefere?`;
+  }
+  if(q.includes('preço') || q.includes('preco') || q.includes('valor') || q.includes('quanto') || q.includes('custa') || q.includes('desconto') || q.includes('promoção') || q.includes('promocao')){
+    return `<b>${nome}</b> esta por <b>R$ ${preco}</b>. Tamanhos: ${tamanhos}. Cores: ${cores}. Quer que eu reserve para voce?`;
+  }
+  if(q.includes('frete') || q.includes('entrega') || q.includes('prazo') || q.includes('cep') || q.includes('chega') || q.includes('envio')){
+    const freteTxt = lojaConfig.descricao ? '' : '';
+    return `O frete do <b>${nome}</b> e calculado pelo seu CEP. Me manda seu CEP que ja te falo o prazo e o valor. A loja envia para todo o Brasil. Quer comprar? Toca em Comprar que te levo para o WhatsApp.`;
+  }
+  if(q.includes('comprar') || q.includes('quero') || q.includes('pedido') || q.includes('reservar') || q.includes('fechar')){
+    return `Perfeito! Para comprar o <b>${nome}</b> por <b>R$ ${preco}</b>, toca em <b>Comprar</b> aqui embaixo que eu te levo para o WhatsApp da loja para fechar. Qual tamanho e cor voce quer?`;
+  }
+  if(q.includes('foto') || q.includes('imagem') || q.includes('ver')){
+    return `Esse produto tem ${p.imgs.length} foto(s). Arraste a foto para o lado aqui na loja para ver todas. Quer que eu te mostre o tamanho ou a cor?`;
+  }
+  if(q.includes('oi') || q.includes('ola') || q.includes('bom dia') || q.includes('boa tarde') || q.includes('boa noite') || q.includes('tudo bem')){
+    return `Oi! Tudo bem? Esse aqui e o <b>${nome}</b> por <b>R$ ${preco}</b>. Pergunte tamanho, cor, preço ou frete que eu respondo na hora.`;
+  }
+  return `Posso te ajudar com o <b>${nome}</b>! Ele custa <b>R$ ${preco}</b>, tamanhos: ${tamanhos}, cores: ${cores}. Pergunte por tamanho, cor, preço ou frete.`;
+}
+function comprarProduto(id){
+  const p = produtos.find(x=>x.id===id); if(!p) return;
+  const msg = `Ola! Quero comprar ${p.nome} - Tamanho: ${p.tamanhoSel||''} - Cor: ${p.corSel||''} - R$ ${p.preco} - Link: ${location.origin}/?loja=${encodeURIComponent(slug)}`;
+  const zap = lojaConfig.whatsapp || '';
+  if(zap){ window.open('https://wa.me/55' + zap.replace(/[^0-9]/g,'') + '?text=' + encodeURIComponent(msg), '_blank'); }
+  else { alert('Para comprar: ' + msg + ' - Fale com a loja no WhatsApp.'); }
+}
+
+// ===== LOGIN / CRIAR LOJA - PAGINA PRINCIPAL =====
+function abrirLoginPlataforma(){ document.getElementById('modalLoginPlataforma').style.display='flex'; }
+function fecharLoginPlataforma(){ document.getElementById('modalLoginPlataforma').style.display='none'; }
+function irParaCriarLoja(){ fecharLoginPlataforma(); document.getElementById('criar').scrollIntoView({behavior:'smooth'}); }
+function criarLojaDoLogin(){ fecharLoginPlataforma(); irParaCriarLoja(); }
+function fazerLoginPlataforma(){
+  const email = document.getElementById('loginPlatEmail').value.trim();
+  const senha = document.getElementById('loginPlatSenha').value.trim();
+  if(!email || !senha) return alert('Coloque o e-mail e a senha da sua loja.');
+  // Procura a loja desse lojista em todas as lojas salvas
+  let achou = null;
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k && k.startsWith('chatshop_owner_')){
+      try{ const dono = JSON.parse(localStorage.getItem(k)||'null'); if(dono && dono.email.toLowerCase()===email.toLowerCase() && dono.senha===senha){ achou = k.replace('chatshop_owner_',''); break; } }catch(e){}
+    }
+  }
+  if(!achou) return alert('Nao achei loja com esse e-mail e senha. Se ainda nao tem loja, toque em Criar Loja.');
+  localStorage.setItem('chatshop_admin','1');
+  localStorage.setItem('chatshop_minha_loja', achou);
+  localStorage.setItem('chatshop_conta_'+achou, JSON.stringify({tipo:'admin', nome: email.split('@')[0], email}));
+  fecharLoginPlataforma();
+  location.href = '/?loja=' + encodeURIComponent(achou) + '&admin=1';
+}
 
 // ===== MINHA CONTA - CADA LOJA TEM A SUA =====
 let contaAtual = null;
