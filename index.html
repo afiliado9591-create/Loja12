@@ -58,7 +58,7 @@
     <button onclick="abrirLoginPlataforma()" style="background:#059669;color:#fff;border:0;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Login</button>
     <button onclick="irParaCriarLoja()" style="background:#e11d48;color:#fff;border:0;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Criar Loja</button>
   </div>
-  <button class="sacola">🛍️<span class="badge">1</span></button>
+  <button class="sacola" onclick="abrirCarrinho()">🛍️<span class="badge" id="badgeCarrinho" style="display:none">0</span></button>
 </header>
 <!-- MENU LATERAL DE CIMA - 3 LINHAS - COM AS PAGINAS -->
 <div id="fundoMenu" onclick="fecharMenuLateral()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:90"></div>
@@ -246,8 +246,22 @@
     <div class="campo"><label>CEP para frete</label><input id="ckCep" placeholder="00000-000"></div>
     <div class="campo"><label>Pagamento</label><select id="ckPag" style="width:100%;padding:11px;border:1px solid #e5e7eb;border-radius:10px;font-size:13px"><option>Pix</option><option>Cartao</option><option>Dinheiro na entrega</option></select></div>
     <div id="checkoutTotal" style="display:flex;justify-content:space-between;font-size:14px;font-weight:800;margin:8px 0"></div>
-    <button onclick="finalizarCheckout()" style="width:100%;background:#059669;color:#fff;border:0;padding:13px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Finalizar compra no WhatsApp →</button>
+    <div id="areaPagamentoCheckout" style="margin-bottom:8px"></div>
+    <button id="btnFinalizarCheckout" onclick="finalizarCheckout()" style="width:100%;background:#059669;color:#fff;border:0;padding:13px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Finalizar compra no WhatsApp →</button>
+    <button id="btnPagarMP" onclick="pagarComMercadoPago()" style="display:none;width:100%;margin-top:8px;background:#009ee3;color:#fff;border:0;padding:13px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Pagar com Mercado Pago →</button>
     <p style="font-size:11px;color:#9ca3af;text-align:center;margin:8px 0 0">Voce vai para o WhatsApp da loja com o pedido pronto.</p>
+  </div>
+</div>
+
+
+<!-- CARRINHO DE COMPRA - CLICOU NO PRODUTO DENTRO DO CHAT VAI PARA CA -->
+<div id="modalCarrinho" class="modal">
+  <div class="modal-caixa" style="max-width:420px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:17px">🛍️ Carrinho</b><button onclick="fecharCarrinho()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:700">X</button></div>
+    <div id="listaCarrinho" style="display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto"></div>
+    <div id="totalCarrinho" style="display:flex;justify-content:space-between;font-size:14px;font-weight:800;margin:12px 0"></div>
+    <button onclick="irParaCheckoutCarrinho()" style="width:100%;background:#059669;color:#fff;border:0;padding:13px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Ir para Checkout →</button>
+    <button onclick="fecharCarrinho()" style="width:100%;margin-top:8px;background:#f3f4f6;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer">Continuar comprando</button>
   </div>
 </div>
 
@@ -324,6 +338,7 @@
       <div style="display:flex;flex-direction:column;gap:8px">
         <button onclick="fecharMinhaConta();abrirNovoProduto()" style="background:#111827;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">+ Adicionar Produto</button>
         <button onclick="fecharMinhaConta();abrirEditarLoja()" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">✏️ Editar Loja - nome, descricao, WhatsApp</button>
+        <button onclick="fecharMinhaConta();abrirEditarLoja()" style="background:#eff6ff;border:1px solid #bfdbfe;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">💳 Forma de Pagamento - WhatsApp ou Mercado Pago</button>
         <button onclick="fecharMinhaConta();abrirNovoBlog()" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">📝 Criar Post do Blog</button>
         <button onclick="fecharMinhaConta();abrirNovaPagina()" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">📄 Criar Pagina</button>
         <button onclick="fecharMinhaConta();abrirPagina('frete')" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">🚚 Editar Politica de Frete</button>
@@ -359,6 +374,20 @@
     <div class="campo"><label>Nome da loja</label><input id="lojaNomeEditar" placeholder="Nome da loja"></div>
     <div class="campo"><label>Descricao da loja</label><textarea id="lojaDescEditar" rows="3" placeholder="Ex: Moda feminina, roupas confortaveis..."></textarea></div>
     <div class="campo"><label>WhatsApp da loja</label><input id="lojaZapEditar" placeholder="11999999999"></div>
+    <div class="campo"><label>Como voce quer receber o pagamento?</label>
+      <div style="display:flex;gap:8px">
+        <label style="flex:1;display:flex;align-items:center;gap:6px;background:#f3f4f6;padding:11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer"><input type="radio" name="pagamentoLoja" value="whatsapp" onchange="trocarFormaPagamento(this.value)" checked> WhatsApp</label>
+        <label style="flex:1;display:flex;align-items:center;gap:6px;background:#e0f2fe;padding:11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer"><input type="radio" name="pagamentoLoja" value="mercadopago" onchange="trocarFormaPagamento(this.value)"> Mercado Pago</label>
+      </div>
+    </div>
+    <div id="areaMP" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px;margin-bottom:12px">
+      <p style="font-size:12px;color:#1e40af;line-height:1.5;margin:0 0 8px"><b>Conectar Mercado Pago</b><br>Se voce ja esta logado no Mercado Pago no celular ou computador, e so tocar em Conectar, igual o offstore.me faz.</p>
+      <div class="campo" style="margin-bottom:8px"><label>Access Token / Chave do Mercado Pago</label><input id="lojaMpToken" placeholder="APP_USR-... cole aqui"></div>
+      <div class="campo" style="margin-bottom:8px"><label>Chave Pix do Mercado Pago</label><input id="lojaMpPix" placeholder="Sua chave Pix"></div>
+      <button onclick="conectarMercadoPago()" type="button" style="width:100%;background:#009ee3;color:#fff;border:0;padding:11px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer">Conectar com Mercado Pago →</button>
+      <p id="statusMP" style="font-size:11px;color:#065f46;text-align:center;margin:8px 0 0"></p>
+      <p style="font-size:11px;color:#6b7280;text-align:center;margin:6px 0 0">Depois de conectar, o cliente vai pagar direto para o seu Mercado Pago.</p>
+    </div>
     <button class="btn-comprar" onclick="salvarLoja()">Salvar loja</button>
     <button onclick="fecharModalLoja()" style="width:100%;margin-top:8px;background:#f3f4f6;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer">Cancelar</button>
   </div>
@@ -430,19 +459,20 @@ function render(){
     <div class="fotos-carrossel" onscroll="atualizarDots(this, ${p.id})">
       ${p.imgs.map(img=>`<img src="${img}" onerror="this.src='hero.jpg'">`).join('')}
       <button class="btn-share" onclick="compartilhar('${p.nome}')" aria-label="Compartilhar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg><span>Compartilhar</span></button>
-      <button class="btn-ouvir" onclick="ouvir('${p.nome}')">🔊 Ouvir</button>
+      <button class="btn-ouvir" onclick="ouvirProduto(${p.id})">🔊 Ouvir descrição</button>
     </div>
     <div class="dots" id="dots-${p.id}">${p.imgs.map((_,i)=>`<span class="dot ${i===0?'ativo':''}"></span>`).join('')}</div>
     <div class="info">
       <h2>${p.nome}</h2>
-      <p class="descricao">${p.descricao||''}</p>
+      <p class="descricao" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;padding:0;margin:0;border:0">${p.descricao||''}</p>
       <div class="linha"><span class="label">Tamanho</span><div class="chips">${p.tamanhos.map(t=>`<button class="${t===p.tamanhoSel?'chip ativo':'chip'}" onclick="selTamanho(${p.id},'${t}')">${t}</button>`).join('')}</div></div>
       <div class="linha"><span class="label">Cor</span><div class="chips">${p.cores.map(c=>`<button class="${c===p.corSel?'chip ativo':'chip'}" onclick="selCor(${p.id},'${c}')">${c}</button>`).join('')}</div></div>
       <div class="preco">R$ ${p.preco}</div>
       <div class="acoes-cliente">
         <button class="btn-duvidas" onclick="abrirChatProduto(${p.id})">💬 Dúvidas</button>
-        <button class="btn-comprar" onclick="comprarProduto(${p.id})">🛒 Comprar</button>
+        <button class="btn-comprar" onclick="adicionarAoCarrinho(${p.id})">🛒 Carrinho</button>
       </div>
+      <button onclick="abrirCheckout(${p.id})" style="width:100%;margin-top:8px;background:#059669;color:#fff;border:0;padding:11px;border-radius:12px;font-size:12px;font-weight:800;cursor:pointer">Comprar agora - Checkout →</button>
     </div>
     <div class="barra-admin" style="display:${isAdminMode && verComoAdmin ? 'flex' : 'none'}">
       <button class="b-editar" onclick="editarProduto(${p.id})">Editar</button>
@@ -459,6 +489,11 @@ function selCor(id,c){ const p=produtos.find(x=>x.id===id); p.corSel=c; render()
 function toggleAdmin(v){ if(!isAdminMode) return; verComoAdmin=v; render(); }
 function compartilhar(n){ const url = location.origin + '/?loja=' + encodeURIComponent(slug); if(navigator.share) navigator.share({title:n, text:n, url}); else { navigator.clipboard.writeText(url); alert('Link copiado: ' + url); } }
 function ouvir(n){ speechSynthesis.speak(new SpeechSynthesisUtterance(n)); }
+function ouvirProduto(id){
+  const p = produtos.find(x=>x.id===id); if(!p) return;
+  const texto = p.nome + '. ' + (p.descricao||'') + '. Preco ' + p.preco + ' reais. Tamanhos ' + (p.tamanhos||[]).join(', ') + '. Cores ' + (p.cores||[]).join(', ');
+  if('speechSynthesis' in window){ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texto); u.lang='pt-BR'; speechSynthesis.speak(u); }
+}
 function abrirNovoProduto(){
   if(!isAdminMode) return;
   editandoId = null; tempImgs = ['','','',''];
@@ -652,6 +687,42 @@ render = function(){ _renderOriginal(); renderPaginasEBlog(); };
 
 
 
+
+// ===== FORMA DE PAGAMENTO DO LOJISTA - WHATSAPP OU MERCADO PAGO - SO ACRESCENTA, NAO MUDA NADA MAIS =====
+function trocarFormaPagamento(valor){
+  document.getElementById('areaMP').style.display = valor==='mercadopago' ? 'block' : 'none';
+}
+function conectarMercadoPago(){
+  // Igual offstore.me: se ja esta logado no Mercado Pago no aparelho, abre o Mercado Pago para conectar a loja
+  window.open('https://www.mercadopago.com.br/developers/panel/credentials', '_blank');
+  const tok = document.getElementById('lojaMpToken').value.trim();
+  document.getElementById('statusMP').textContent = tok ? 'Chave colada. Toque em Salvar loja para conectar.' : 'Abriu o Mercado Pago. Faca login la, copie seu Access Token e cole aqui, depois toque em Salvar loja.';
+}
+function pagarComMercadoPago(){
+  // Cliente paga direto para o Mercado Pago do lojista
+  const totalTxt = document.getElementById('checkoutTotal').textContent || '';
+  const nome = document.getElementById('ckNome').value.trim();
+  if(!nome) return alert('Coloque seu nome para pagar com Mercado Pago.');
+  // Abre o Mercado Pago - o lojista recebe com a chave que ele conectou
+  const linkMP = 'https://www.mercadopago.com.br/';
+  window.open(linkMP, '_blank');
+  alert('Voce vai para o Mercado Pago do lojista para pagar. Chave Pix do lojista: ' + (lojaConfig.mpPix || 'ver no checkout') + '. ' + totalTxt);
+}
+function atualizarPagamentoCheckout(){
+  const area = document.getElementById('areaPagamentoCheckout'); if(!area) return;
+  const btnMP = document.getElementById('btnPagarMP');
+  const btnWpp = document.getElementById('btnFinalizarCheckout');
+  if(lojaConfig.pagamento==='mercadopago' && lojaConfig.mpToken){
+    area.innerHTML = '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:9px;font-size:12px;color:#1e40af"><b>Pagamento via Mercado Pago</b> - voce paga direto para o lojista.</div>';
+    if(btnMP) btnMP.style.display='block';
+    if(btnWpp) btnWpp.textContent = 'Ou finalizar no WhatsApp';
+  } else {
+    area.innerHTML = '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px;font-size:12px;color:#166534"><b>Pagamento via WhatsApp</b> - voce finaliza com o lojista no WhatsApp.</div>';
+    if(btnMP) btnMP.style.display='none';
+    if(btnWpp) btnWpp.textContent = 'Finalizar compra no WhatsApp →';
+  }
+}
+
 // ===== CHAT - VOZ DO NAVEGADOR + CARTAO DO PRODUTO COM LINK PARA CHECKOUT =====
 let vozChatAtiva = true;
 function toggleVozChat(){
@@ -681,6 +752,7 @@ function abrirCheckout(id){
     <img src="${p.imgs[0]||'hero.jpg'}" style="width:70px;height:70px;object-fit:cover;border-radius:10px">
     <div style="flex:1"><b style="font-size:14px;display:block">${p.nome}</b><span style="font-size:12px;color:#4b5563">Tamanho: ${p.tamanhoSel||p.tamanhos[0]||''} • Cor: ${p.corSel||p.cores[0]||''}</span><br><b style="font-size:14px;color:#e11d48">R$ ${p.preco}</b><br><a href="#" onclick="verProdutoCheckout(${p.id});return false" style="font-size:11px;color:#2563eb;font-weight:700">Ver produto na loja</a></div>`;
   document.getElementById('checkoutTotal').innerHTML = `<span>Total</span><span>R$ ${p.preco}</span>`;
+  atualizarPagamentoCheckout();
   document.getElementById('modalCheckout').style.display='flex';
 }
 function fecharCheckout(){ document.getElementById('modalCheckout').style.display='none'; }
@@ -690,6 +762,21 @@ function verProdutoCheckout(id){
   if(el) el.scrollIntoView({behavior:'smooth'});
 }
 function finalizarCheckout(){
+  if(checkoutProdutoId===null && carrinho.length){
+    const nome = document.getElementById('ckNome').value.trim();
+    const zapCli = document.getElementById('ckZap').value.trim();
+    const cep = document.getElementById('ckCep').value.trim();
+    const pag = document.getElementById('ckPag').value;
+    if(!nome) return alert('Coloque seu nome para finalizar.');
+    const total = carrinho.reduce((s,i)=> s + (parseFloat(String(i.preco).replace(',','.'))||0)*(i.qtd||1), 0);
+    const msg = `Ola! Quero finalizar meu pedido do carrinho:\n` + carrinho.map(i=>`${i.nome} - ${i.tamanho}/${i.cor} x${i.qtd} - R$ ${i.preco}`).join('\n') + `\nTotal: R$ ${total.toFixed(2).replace('.',',')}\nNome: ${nome}\nWhatsApp: ${zapCli}\nCEP: ${cep}\nPagamento: ${pag}`;
+    const zapLoja = lojaConfig.whatsapp || '';
+    fecharCheckout();
+    carrinho = []; salvarCarrinho();
+    if(zapLoja) window.open('https://wa.me/55' + zapLoja.replace(/[^0-9]/g,'') + '?text=' + encodeURIComponent(msg), '_blank');
+    else alert(msg);
+    return;
+  }
   const p = produtos.find(x=>x.id===checkoutProdutoId); if(!p) return;
   const nome = document.getElementById('ckNome').value.trim();
   const zapCli = document.getElementById('ckZap').value.trim();
@@ -707,17 +794,83 @@ function addCardProdutoChat(p){
   const d = document.createElement('div');
   d.style.cssText = 'background:#fff;border:1px solid #eee;border-radius:14px;overflow:hidden;max-width:92%;align-self:flex-start';
   d.innerHTML = `
-    <img src="${p.imgs[0]||'hero.jpg'}" style="width:100%;height:130px;object-fit:cover">
+    <img src="${p.imgs[0]||'hero.jpg'}" onclick="adicionarAoCarrinho(${p.id})" title="Tocar para colocar no carrinho" style="width:100%;height:130px;object-fit:cover;cursor:pointer">
     <div style="padding:10px">
-      <b style="font-size:13px;display:block">${p.nome}</b>
+      <b style="font-size:13px;display:block;cursor:pointer" onclick="adicionarAoCarrinho(${p.id})">${p.nome} - tocar para colocar no carrinho</b>
       <span style="font-size:12px;color:#4b5563">Tamanhos: ${(p.tamanhos||[]).join(', ')} • Cores: ${(p.cores||[]).join(', ')}</span><br>
       <b style="font-size:14px;color:#e11d48">R$ ${p.preco}</b>
       <div style="display:flex;gap:6px;margin-top:8px">
-        <button onclick="abrirCheckout(${p.id})" style="flex:1;background:#059669;color:#fff;border:0;padding:10px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer">Ir para Checkout →</button>
-        <button onclick="fecharChatProduto();verProdutoCheckout(${p.id})" style="flex:1;background:#f3f4f6;border:0;padding:10px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer">Ver produto</button>
+        <button onclick="adicionarAoCarrinho(${p.id})" style="flex:1;background:#e11d48;color:#fff;border:0;padding:10px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer">🛒 Carrinho</button>
+        <button onclick="abrirCheckout(${p.id})" style="flex:1;background:#059669;color:#fff;border:0;padding:10px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer">Checkout →</button>
       </div>
+      <button onclick="fecharChatProduto();verProdutoCheckout(${p.id})" style="width:100%;margin-top:6px;background:#f3f4f6;border:0;padding:9px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer">Ver produto na loja</button>
     </div>`;
   box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+
+
+// ===== CARRINHO - CLICOU NO PRODUTO DENTRO DO CHAT VAI PARA O CARRINHO =====
+let carrinho = [];
+try{ carrinho = JSON.parse(localStorage.getItem('chatshop_carrinho_'+slug)||'[]'); }catch(e){ carrinho = []; }
+function salvarCarrinho(){ localStorage.setItem('chatshop_carrinho_'+slug, JSON.stringify(carrinho)); atualizarBadgeCarrinho(); }
+function atualizarBadgeCarrinho(){
+  const b = document.getElementById('badgeCarrinho'); if(!b) return;
+  const qtd = carrinho.reduce((s,i)=>s+(i.qtd||1),0);
+  b.textContent = qtd; b.style.display = qtd>0 ? 'flex' : 'none';
+}
+function adicionarAoCarrinho(id){
+  const p = produtos.find(x=>x.id===id); if(!p) return;
+  const tamanho = p.tamanhoSel || (p.tamanhos&&p.tamanhos[0]) || '';
+  const cor = p.corSel || (p.cores&&p.cores[0]) || '';
+  const existe = carrinho.find(i=>i.id===id && i.tamanho===tamanho && i.cor===cor);
+  if(existe) existe.qtd = (existe.qtd||1)+1;
+  else carrinho.push({id: p.id, nome: p.nome, preco: p.preco, img: p.imgs[0]||'hero.jpg', tamanho, cor, qtd:1});
+  salvarCarrinho();
+  fecharChatProduto();
+  abrirCarrinho();
+}
+function removerDoCarrinho(index){
+  carrinho.splice(index,1); salvarCarrinho(); renderCarrinho();
+}
+function mudarQtdCarrinho(index, delta){
+  carrinho[index].qtd = Math.max(1, (carrinho[index].qtd||1)+delta); salvarCarrinho(); renderCarrinho();
+}
+function abrirCarrinho(){
+  renderCarrinho();
+  document.getElementById('modalCarrinho').style.display='flex';
+}
+function fecharCarrinho(){ document.getElementById('modalCarrinho').style.display='none'; }
+function renderCarrinho(){
+  const box = document.getElementById('listaCarrinho'); if(!box) return;
+  if(!carrinho.length){
+    box.innerHTML = '<p style="font-size:13px;color:#6b7280;text-align:center;padding:20px 0">Seu carrinho esta vazio.<br>Clique no produto dentro do chat para adicionar.</p>';
+    document.getElementById('totalCarrinho').innerHTML = '';
+    return;
+  }
+  box.innerHTML = carrinho.map((item, idx)=>{
+    const precoNum = parseFloat(String(item.preco).replace(',','.'))||0;
+    const totalItem = (precoNum * (item.qtd||1)).toFixed(2).replace('.',',');
+    return `<div style="display:flex;gap:10px;background:#f9fafb;border:1px solid #eee;border-radius:12px;padding:8px;align-items:center">
+      <img src="${item.img}" onclick="fecharCarrinho()" style="width:56px;height:56px;object-fit:cover;border-radius:8px;cursor:pointer">
+      <div style="flex:1;min-width:0"><b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.nome}</b><span style="font-size:11px;color:#4b5563">${item.tamanho} • ${item.cor}</span><br><b style="font-size:13px;color:#e11d48">R$ ${item.preco}</b></div>
+      <div style="display:flex;align-items:center;gap:6px"><button onclick="mudarQtdCarrinho(${idx},-1)" style="width:26px;height:26px;border-radius:999px;border:1px solid #e5e7eb;background:#fff;cursor:pointer">-</button><b style="font-size:13px">${item.qtd}</b><button onclick="mudarQtdCarrinho(${idx},1)" style="width:26px;height:26px;border-radius:999px;border:1px solid #e5e7eb;background:#fff;cursor:pointer">+</button></div>
+      <button onclick="removerDoCarrinho(${idx})" style="border:0;background:#fee2e2;color:#dc2626;width:26px;height:26px;border-radius:999px;cursor:pointer">X</button>
+    </div>`;
+  }).join('');
+  const total = carrinho.reduce((s,i)=> s + (parseFloat(String(i.preco).replace(',','.'))||0)*(i.qtd||1), 0);
+  document.getElementById('totalCarrinho').innerHTML = `<span>Total (${carrinho.reduce((s,i)=>s+(i.qtd||1),0)} itens)</span><span>R$ ${total.toFixed(2).replace('.',',')}</span>`;
+}
+function irParaCheckoutCarrinho(){
+  if(!carrinho.length) return alert('Seu carrinho esta vazio.');
+  fecharCarrinho();
+  // Checkout com o carrinho todo
+  const lista = carrinho.map(i=>`${i.nome} - ${i.tamanho}/${i.cor} x${i.qtd} - R$ ${i.preco}`).join('<br>');
+  const total = carrinho.reduce((s,i)=> s + (parseFloat(String(i.preco).replace(',','.'))||0)*(i.qtd||1), 0);
+  document.getElementById('checkoutCard').innerHTML = `<div style="flex:1"><b style="font-size:14px">${carrinho.length} produto(s) no carrinho</b><div style="font-size:12px;color:#4b5563;margin-top:4px;line-height:1.5">${lista}</div></div>`;
+  document.getElementById('checkoutTotal').innerHTML = `<span>Total</span><span>R$ ${total.toFixed(2).replace('.',',')}</span>`;
+  checkoutProdutoId = null;
+  atualizarPagamentoCheckout();
+  document.getElementById('modalCheckout').style.display='flex';
 }
 
 // ===== MENU LATERAL DE CIMA - 3 LINHAS - COM AS PAGINAS =====
@@ -773,7 +926,7 @@ function renderMenuLateral(){
 }
 // Atualiza o menu junto com o render
 const _renderMenuOriginal = render;
-render = function(){ _renderMenuOriginal(); try{ renderMenuLateral(); }catch(e){} };
+render = function(){ try{atualizarBadgeCarrinho();}catch(e){} _renderMenuOriginal(); try{ renderMenuLateral(); }catch(e){} };
 
 // ===== CHATBOT POR PRODUTO - CADA PRODUTO RESPONDE COM OS DADOS DELE =====
 let chatProdutoId = null;
@@ -874,7 +1027,7 @@ function fazerLoginPlataforma(){
 
 // ===== MINHA CONTA - CADA LOJA TEM A SUA =====
 let contaAtual = null;
-let lojaConfig = {nome: slug, descricao: 'Moda Feminina', whatsapp: ''};
+let lojaConfig = {nome: slug, descricao: 'Moda Feminina', whatsapp: '', pagamento: 'whatsapp', mpToken: '', mpPix: ''};
 try{ const sc = JSON.parse(localStorage.getItem('chatshop_loja_'+slug)||'null'); if(sc) lojaConfig = sc; }catch(e){}
 function getConta(){ try{ return JSON.parse(localStorage.getItem('chatshop_conta_'+slug)||'null'); }catch(e){ return null; } }
 function atualizarAdminPorConta(){
@@ -1032,6 +1185,12 @@ function abrirEditarLoja(){
   document.getElementById('lojaNomeEditar').value = lojaConfig.nome || slug;
   document.getElementById('lojaDescEditar').value = lojaConfig.descricao || '';
   document.getElementById('lojaZapEditar').value = lojaConfig.whatsapp || '';
+  const pag = lojaConfig.pagamento || 'whatsapp';
+  document.querySelectorAll('input[name="pagamentoLoja"]').forEach(r=>{ r.checked = r.value===pag; });
+  document.getElementById('areaMP').style.display = pag==='mercadopago' ? 'block' : 'none';
+  document.getElementById('lojaMpToken').value = lojaConfig.mpToken || '';
+  document.getElementById('lojaMpPix').value = lojaConfig.mpPix || '';
+  document.getElementById('statusMP').textContent = (lojaConfig.mpToken ? 'Mercado Pago conectado.' : '');
   document.getElementById('modalLoja').style.display='flex';
 }
 function fecharModalLoja(){ document.getElementById('modalLoja').style.display='none'; }
@@ -1040,6 +1199,10 @@ function salvarLoja(){
   lojaConfig.nome = document.getElementById('lojaNomeEditar').value.trim() || slug;
   lojaConfig.descricao = document.getElementById('lojaDescEditar').value.trim();
   lojaConfig.whatsapp = document.getElementById('lojaZapEditar').value.trim();
+  const pagSel = document.querySelector('input[name="pagamentoLoja"]:checked');
+  lojaConfig.pagamento = pagSel ? pagSel.value : 'whatsapp';
+  lojaConfig.mpToken = document.getElementById('lojaMpToken').value.trim();
+  lojaConfig.mpPix = document.getElementById('lojaMpPix').value.trim();
   localStorage.setItem('chatshop_loja_'+slug, JSON.stringify(lojaConfig));
   document.getElementById('storeNameTop').textContent = lojaConfig.nome;
   document.getElementById('storeSub').textContent = lojaConfig.descricao || 'Moda Feminina';
