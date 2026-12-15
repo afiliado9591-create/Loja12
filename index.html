@@ -843,7 +843,11 @@ function recuperarSenha(){
   if(!s1) return alert('Coloque a nova senha.');
   if(s1!==s2) return alert('As senhas novas nao sao iguais.');
   let achou = false;
-  // Admin principal da plataforma
+  // Admin principal da plataforma - recupera mesmo sem loja
+  if(email.toLowerCase()===PLATFORM_ADMIN_EMAIL.toLowerCase()){
+    localStorage.setItem('chatshop_platform_admin_senha', s1);
+    achou = true;
+  }
   if(email.toLowerCase()===PLATFORM_ADMIN_EMAIL.toLowerCase()){
     // Procura loja desse admin principal em todas as lojas salvas
     for(let i=0;i<localStorage.length;i++){
@@ -958,6 +962,11 @@ function loginAdminPrincipal(){
       // Primeira vez - salva essa senha como senha do admin principal
       localStorage.setItem('chatshop_platform_admin_senha', senha); ok=true;
     }
+  }
+  // Se ainda nao achou, mas e admin principal e nao tem senha salva, deixa entrar e salva
+  if(!ok && email.toLowerCase()===PLATFORM_ADMIN_EMAIL.toLowerCase()){
+    const ss = localStorage.getItem('chatshop_platform_admin_senha');
+    if(!ss){ localStorage.setItem('chatshop_platform_admin_senha', senha); ok=true; }
   }
   if(!ok) return alert('Senha incorreta. Se esqueceu, toque em Esqueci minha senha.');
   localStorage.setItem('chatshop_admin_principal_logado','1');
@@ -1401,6 +1410,31 @@ function fazerLoginPlataforma(){
   const email = document.getElementById('loginPlatEmail').value.trim();
   const senha = document.getElementById('loginPlatSenha').value.trim();
   if(!email || !senha) return alert('Coloque o e-mail e a senha da sua loja.');
+  // ADMIN PRINCIPAL - ENTRA MESMO SEM LOJA CRIADA
+  if(email.toLowerCase()===PLATFORM_ADMIN_EMAIL.toLowerCase()){
+    let senhaSalva = null; try{ senhaSalva = localStorage.getItem('chatshop_platform_admin_senha'); }catch(e){}
+    let okAdmin = false;
+    if(!senhaSalva){
+      // Primeira vez do admin principal - a senha que ele digitar vira a senha do admin
+      localStorage.setItem('chatshop_platform_admin_senha', senha); okAdmin = true;
+    } else if(senhaSalva===senha){
+      okAdmin = true;
+    } else {
+      // Tenta senha da loja dele, se tiver
+      for(let i=0;i<localStorage.length;i++){
+        const k = localStorage.key(i);
+        if(k && k.startsWith('chatshop_owner_')){
+          try{ const dono = JSON.parse(localStorage.getItem(k)||'null'); if(dono && dono.email.toLowerCase()===email.toLowerCase() && dono.senha===senha){ okAdmin=true; localStorage.setItem('chatshop_platform_admin_senha', senha); break; } }catch(e){}
+        }
+      }
+    }
+    if(!okAdmin) return alert('Senha do admin principal incorreta. Toque em Esqueci minha senha / Conta perdida para criar uma nova.');
+    localStorage.setItem('chatshop_admin_principal_logado','1');
+    fecharLoginPlataforma();
+    const areaPlat = document.getElementById('areaAdminPlataforma'); if(areaPlat) areaPlat.style.display='block';
+    abrirPainelAdminPrincipal();
+    return;
+  }
   // Procura a loja desse lojista em todas as lojas salvas
   let achou = null;
   for(let i=0;i<localStorage.length;i++){
