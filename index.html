@@ -13,8 +13,7 @@
     <div class="logo-circulo">✿</div>
     <div class="nome-loja"><span id="storeNameTop">Minha Loja</span><small>Moda Feminina</small></div>
   </div>
-  <!-- MINHA LOJA PEQUENO, SEMPRE NO CABECALHO, TAMBEM NA LOJA PRONTA -->
-  <a class="btn-minha-loja btn-minha-pequeno" id="btnMinhaLoja" href="/minha-loja">🏪 Minha Loja</a>
+  <a class="btn-minha-loja btn-minha-pequeno" id="btnMinhaLoja" href="/?loja=minha-loja">🏪 Minha Loja</a>
   <a class="btn-admin-top" href="admin.html">👤<span>Admin</span></a>
   <button class="sacola">🛍️<span class="badge">1</span></button>
 </header>
@@ -22,7 +21,7 @@
 <div id="view-plataforma" style="display:none">
   <section class="hero-chatshop">
     <h1>ChatShop</h1>
-    <p>Crie sua loja com o nome da sua loja.</p>
+    <p>Crie sua loja com o nome da sua loja. Depois voce edita tudo dentro da sua propria loja.</p>
     <label>Nome da sua loja</label><input id="storeName" placeholder="Ex: Maria Modas">
     <label>Seu nome</label><input id="ownerName" placeholder="Seu nome">
     <label>WhatsApp</label><input id="whatsapp" placeholder="11999999999">
@@ -31,53 +30,72 @@
     <button class="btn-comprar" onclick="criarLoja()">Criar minha loja</button>
     <div id="msg"></div>
     <div id="areaMinhaLoja" style="display:none;margin-top:12px">
-      <p style="font-size:12px;color:#065f46;margin:0 0 6px">Loja criada! Ela ja esta pronta no botao pequeno do cabecalho.</p>
+      <p style="font-size:12px;color:#065f46;margin:0 0 6px">Loja criada! Agora voce edita dentro dela.</p>
       <a class="btn-minha-loja btn-minha-pequeno" id="btnMinhaLoja2" href="#">🏪 Minha Loja</a>
     </div>
   </section>
 </div>
 
 <div id="view-loja">
-  <!-- SO APARECE PARA ADMIN - ESCONDIDO PARA CLIENTE -->
   <div class="toogle-admin" id="toggleAdminBar" style="display:none">
     <button onclick="toggleAdmin(true)">Ver como Admin</button>
     <button onclick="toggleAdmin(false)">Ver como Cliente</button>
+  </div>
+  <!-- BOTAO ADICIONAR PRODUTO - SO PARA ADMIN, DENTRO DA PROPRIA LOJA -->
+  <div style="text-align:center;padding:6px 0 2px">
+    <button id="btnAddProduto" onclick="abrirNovoProduto()" style="display:none;background:#111827;color:#fff;border:0;padding:10px 16px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">+ Adicionar Produto</button>
   </div>
   <p class="dica">Role para cima para ver os produtos. Dentro de cada produto, arraste a foto para o lado.</p>
   <div class="lista-produtos" id="lista"></div>
 </div>
 
+<!-- MODAL EDITAR / CRIAR PRODUTO - DENTRO DA LOJA -->
+<div id="modalProduto" class="modal" style="display:none">
+  <div class="modal-caixa">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b id="modalTitulo">Editar produto</b><button onclick="fecharModal()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer">X</button></div>
+    <label>Titulo do produto</label><input id="prodTitulo" placeholder="Ex: Conjunto Martinha">
+    <label>Descricao do produto</label><textarea id="prodDescricao" rows="3" placeholder="Ex: Viscolycra com forro, confortavel..."></textarea>
+    <label>Preco</label><input id="prodPreco" placeholder="119,00">
+    <label>Tamanhos - separados por virgula</label><input id="prodTamanhos" placeholder="P,M,G,GG,G1">
+    <label>Cores - separadas por virgula</label><input id="prodCores" placeholder="Preto,Verde,Vermelho,Rosa,Bege">
+    <label>Foto 1 - capa</label><input type="file" accept="image/*" onchange="previewImagem(this,0)"><input type="text" id="urlFoto0" placeholder="Ou cole o link da foto 1" onchange="urlImagem(0)"><img id="prev0" class="prev-foto" style="display:none">
+    <label>Foto 2</label><input type="file" accept="image/*" onchange="previewImagem(this,1)"><input type="text" id="urlFoto1" placeholder="Ou cole o link da foto 2" onchange="urlImagem(1)"><img id="prev1" class="prev-foto" style="display:none">
+    <label>Foto 3</label><input type="file" accept="image/*" onchange="previewImagem(this,2)"><input type="text" id="urlFoto2" placeholder="Ou cole o link da foto 3" onchange="urlImagem(2)"><img id="prev2" class="prev-foto" style="display:none">
+    <label>Foto 4</label><input type="file" accept="image/*" onchange="previewImagem(this,3)"><input type="text" id="urlFoto3" placeholder="Ou cole o link da foto 4" onchange="urlImagem(3)"><img id="prev3" class="prev-foto" style="display:none">
+    <button class="btn-comprar" onclick="salvarProduto()" style="margin-top:12px">Salvar produto</button>
+  </div>
+</div>
+
 <script>
 const params = new URLSearchParams(location.search);
-// Suporta /lojadoijoao e ?loja=lojadoijoao
 function slugDaUrl(){
   const q = params.get('loja');
   if(q) return q;
   const p = location.pathname.replace(/^\/+|\/+$/g,'');
-  if(!p || p==='index.html' || p==='admin.html' || p.endsWith('.css') || p.endsWith('.js') || p.startsWith('api')) return '';
+  if(!p || p==='index.html' || p==='admin.html' || p==='404.html' || p.endsWith('.css') || p.endsWith('.js') || p.startsWith('api')) return '';
   return decodeURIComponent(p.split('/')[0]);
 }
 const lojaParam = slugDaUrl();
 const slug = lojaParam || localStorage.getItem('chatshop_minha_loja') || 'minha-loja';
-// ADMIN: so quem e admin ve os botoes Ver como Admin / Cliente
 const adminLogado = localStorage.getItem('chatshop_admin')==='1' || params.get('admin')==='1';
-let verComoAdmin = adminLogado; // admin comeca vendo como admin, cliente sempre como cliente
+let verComoAdmin = adminLogado;
+let editandoId = null;
+let tempImgs = ['','','',''];
 let produtos = [
-  {id:1, nome:'Conjunto (Martinha) viscolycra ou moletinho com forro', preco:'119,00', tamanhos:['P','M','G','GG','G1'], cores:['Preto','Verde','Vermelho','Rosa','Bege'], imgs:['hero.jpg','home.png','hero.jpg'], tamanhoSel:'P', corSel:'Preto'},
-  {id:2, nome:'Vestido Longo com forro', preco:'99,90', tamanhos:['P','M','G','GG'], cores:['Preto','Rosa','Bege'], imgs:['home.png','hero.jpg'], tamanhoSel:'P', corSel:'Preto'},
-  {id:3, nome:'Blusa Básica', preco:'49,90', tamanhos:['P','M','G'], cores:['Branca','Preta','Rosa'], imgs:['hero.jpg','home.png'], tamanhoSel:'M', corSel:'Branca'}
+  {id:1, nome:'Conjunto (Martinha) viscolycra ou moletinho com forro', descricao:'Viscolycra ou moletinho com forro, confortavel para o dia a dia.', preco:'119,00', tamanhos:['P','M','G','GG','G1'], cores:['Preto','Verde','Vermelho','Rosa','Bege'], imgs:['hero.jpg','home.png','hero.jpg','home.png'], tamanhoSel:'P', corSel:'Preto'},
+  {id:2, nome:'Vestido Longo com forro', descricao:'Vestido longo com forro, leve e elegante.', preco:'99,90', tamanhos:['P','M','G','GG'], cores:['Preto','Rosa','Bege'], imgs:['home.png','hero.jpg'], tamanhoSel:'P', corSel:'Preto'},
+  {id:3, nome:'Blusa Básica', descricao:'Blusa basica de algodao, combina com tudo.', preco:'49,90', tamanhos:['P','M','G'], cores:['Branca','Preta','Rosa'], imgs:['hero.jpg','home.png'], tamanhoSel:'M', corSel:'Branca'}
 ];
 function render(){
   document.getElementById('storeNameTop').textContent = slug;
   document.title = slug + ' - ChatShop';
-  // Minha Loja pequeno no cabecalho - sempre aponta para a loja pronta /slug
-  const hrefLoja = '/' + slug;
+  const hrefLoja = '/?loja=' + encodeURIComponent(slug);
   document.getElementById('btnMinhaLoja').href = hrefLoja;
-  const b2 = document.getElementById('btnMinhaLoja2');
-  if(b2) b2.href = hrefLoja;
-  // Toggle admin/cliente so para admin
+  const b2 = document.getElementById('btnMinhaLoja2'); if(b2) b2.href = hrefLoja;
   const toggle = document.getElementById('toggleAdminBar');
   if(toggle) toggle.style.display = adminLogado ? 'flex' : 'none';
+  const btnAdd = document.getElementById('btnAddProduto');
+  if(btnAdd) btnAdd.style.display = (adminLogado && verComoAdmin) ? 'inline-block' : 'none';
   const el=document.getElementById('lista');
   el.innerHTML=produtos.map(p=>`
   <article class="card-produto">
@@ -89,6 +107,7 @@ function render(){
     <div class="dots" id="dots-${p.id}">${p.imgs.map((_,i)=>`<span class="dot ${i===0?'ativo':''}"></span>`).join('')}</div>
     <div class="info">
       <h2>${p.nome}</h2>
+      <p class="descricao">${p.descricao||''}</p>
       <div class="linha"><span class="label">Tamanho</span><div class="chips">${p.tamanhos.map(t=>`<button class="${t===p.tamanhoSel?'chip ativo':'chip'}" onclick="selTamanho(${p.id},'${t}')">${t}</button>`).join('')}</div></div>
       <div class="linha"><span class="label">Cor</span><div class="chips">${p.cores.map(c=>`<button class="${c===p.corSel?'chip ativo':'chip'}" onclick="selCor(${p.id},'${c}')">${c}</button>`).join('')}</div></div>
       <div class="preco">R$ ${p.preco}</div>
@@ -110,11 +129,64 @@ function atualizarDots(el,id){ const idx=Math.round(el.scrollLeft/el.clientWidth
 function selTamanho(id,t){ const p=produtos.find(x=>x.id===id); p.tamanhoSel=t; render(); }
 function selCor(id,c){ const p=produtos.find(x=>x.id===id); p.corSel=c; render(); }
 function toggleAdmin(v){ if(!adminLogado) return; verComoAdmin=v; render(); }
-function compartilhar(n){ const url = location.origin + '/' + slug; if(navigator.share) navigator.share({title:n, text:n, url}); else { navigator.clipboard.writeText(url); alert('Link copiado: ' + url); } }
+function compartilhar(n){ const url = location.origin + '/?loja=' + encodeURIComponent(slug); if(navigator.share) navigator.share({title:n, text:n, url}); else { navigator.clipboard.writeText(url); alert('Link copiado: ' + url); } }
 function ouvir(n){ speechSynthesis.speak(new SpeechSynthesisUtterance(n)); }
-function editarProduto(id){ const p=produtos.find(x=>x.id===id); const novo=prompt('Editar nome:', p.nome); if(novo) p.nome=novo; const preco=prompt('Editar preço:', p.preco); if(preco) p.preco=preco; render(); }
-function editarBump(id){ alert('Editar Order Bump'); }
-function editarPromo(id){ alert('Editar Promoção'); }
+// EDITAR DENTRO DA PROPRIA LOJA - NAO PRECISA VOLTAR PARA A PLATAFORMA
+function abrirNovoProduto(){
+  if(!adminLogado) return;
+  editandoId = null; tempImgs = ['','','',''];
+  document.getElementById('modalTitulo').textContent = 'Novo produto';
+  document.getElementById('prodTitulo').value=''; document.getElementById('prodDescricao').value=''; document.getElementById('prodPreco').value='';
+  document.getElementById('prodTamanhos').value='P,M,G,GG,G1'; document.getElementById('prodCores').value='Preto,Verde,Vermelho,Rosa,Bege';
+  for(let i=0;i<4;i++){ document.getElementById('urlFoto'+i).value=''; const pv=document.getElementById('prev'+i); pv.style.display='none'; pv.src=''; }
+  document.getElementById('modalProduto').style.display='flex';
+}
+function editarProduto(id){
+  const p=produtos.find(x=>x.id===id); if(!p) return;
+  editandoId = id;
+  document.getElementById('modalTitulo').textContent = 'Editar produto';
+  document.getElementById('prodTitulo').value=p.nome;
+  document.getElementById('prodDescricao').value=p.descricao||'';
+  document.getElementById('prodPreco').value=p.preco;
+  document.getElementById('prodTamanhos').value=p.tamanhos.join(',');
+  document.getElementById('prodCores').value=p.cores.join(',');
+  tempImgs = [p.imgs[0]||'', p.imgs[1]||'', p.imgs[2]||'', p.imgs[3]||''];
+  for(let i=0;i<4;i++){ document.getElementById('urlFoto'+i).value=tempImgs[i]; const pv=document.getElementById('prev'+i); if(tempImgs[i]){ pv.src=tempImgs[i]; pv.style.display='block'; } else { pv.style.display='none'; } }
+  document.getElementById('modalProduto').style.display='flex';
+}
+function fecharModal(){ document.getElementById('modalProduto').style.display='none'; }
+function previewImagem(input, idx){
+  const file = input.files && input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){ tempImgs[idx]=e.target.result; const pv=document.getElementById('prev'+idx); pv.src=e.target.result; pv.style.display='block'; document.getElementById('urlFoto'+idx).value=''; };
+  reader.readAsDataURL(file);
+}
+function urlImagem(idx){
+  const v = document.getElementById('urlFoto'+idx).value.trim();
+  tempImgs[idx]=v; const pv=document.getElementById('prev'+idx); if(v){ pv.src=v; pv.style.display='block'; } else { pv.style.display='none'; }
+}
+function salvarProduto(){
+  const nome = document.getElementById('prodTitulo').value.trim();
+  const descricao = document.getElementById('prodDescricao').value.trim();
+  const preco = document.getElementById('prodPreco').value.trim();
+  if(!nome || !preco) return alert('Coloque o titulo e o preco.');
+  const tamanhos = document.getElementById('prodTamanhos').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const cores = document.getElementById('prodCores').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const imgs = tempImgs.filter(Boolean);
+  if(imgs.length===0) return alert('Coloque pelo menos a Foto 1.');
+  if(editandoId){
+    const p=produtos.find(x=>x.id===editandoId); p.nome=nome; p.descricao=descricao; p.preco=preco; p.tamanhos=tamanhos.length?tamanhoFix(tamanhos):p.tamanhos; p.cores=cores; p.imgs=imgs;
+  } else {
+    const novoId = produtos.length ? Math.max(...produtos.map(x=>x.id))+1 : 1;
+    produtos.unshift({id:novoId, nome, descricao, preco, tamanhos: tamanhos.length?tamanhos:['P','M','G'], cores, imgs, tamanhoSel: tamanhos[0]||'P', corSel: cores[0]||'Preto'});
+  }
+  fecharModal(); render();
+  // Salva no banco se o Worker existir
+  try{ fetch('/api/produto?loja='+encodeURIComponent(slug),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:editandoId, nome, descricao, preco, tamanhos, cores, imgs})}); }catch(e){}
+}
+function tamanhoFix(a){ return a; }
+function editarBump(id){ alert('Editar Order Bump do produto ' + id); }
+function editarPromo(id){ alert('Editar Promocao do produto ' + id); }
 function excluirProduto(id){ if(confirm('Excluir?')){ produtos=produtos.filter(p=>p.id!==id); render(); } }
 async function criarLoja(){
   const msg=document.getElementById('msg'); msg.textContent='Criando...';
@@ -123,10 +195,9 @@ async function criarLoja(){
   let s=body.storeName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');
   try{ const r=await fetch('/api/criar-loja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const d=await r.json(); if(r.ok) s=d.slug; else {msg.textContent=d.error; return;} }catch(e){}
   localStorage.setItem('chatshop_minha_loja', s); localStorage.setItem('chatshop_admin','1'); msg.style.color='green'; msg.textContent='Loja criada!';
-  document.getElementById('areaMinhaLoja').style.display='block'; document.getElementById('btnMinhaLoja2').href='/' + s; document.getElementById('btnMinhaLoja').href='/' + s;
-  setTimeout(()=>{ location.href='/' + s; }, 600);
+  document.getElementById('areaMinhaLoja').style.display='block'; document.getElementById('btnMinhaLoja2').href='/?loja='+encodeURIComponent(s); document.getElementById('btnMinhaLoja').href='/?loja='+encodeURIComponent(s);
+  setTimeout(()=>{ location.href='/?loja='+encodeURIComponent(s); }, 600);
 }
-// Na plataforma (chatshop.com.br sem /loja) mostra o criar loja. Na loja pronta (/lojadoijoao) esconde e mostra so a loja.
 if(!lojaParam){ document.getElementById('view-plataforma').style.display='block'; }
 render();
 </script>
