@@ -6,6 +6,30 @@
 <title>ChatShop</title>
 <link rel="stylesheet" href="styles.css">
 <style>
+.lp-hero{max-width:1100px;margin:16px auto;padding:28px 18px 20px;text-align:center;background:linear-gradient(180deg,#fff 0%,#fdf2f8 100%);border-radius:20px;border:1px solid #f3f4f6}
+.lp-badge{display:inline-block;background:#111827;color:#fff;font-size:11px;font-weight:800;padding:7px 12px;border-radius:999px;letter-spacing:.5px}
+.lp-hero h1{font-size:30px;line-height:1.15;margin:14px 0 10px}
+.lp-sub{font-size:14px;color:#4b5563;line-height:1.6;max-width:620px;margin:0 auto 16px}
+.lp-cta{display:inline-block;background:#e11d48;color:#fff;text-decoration:none;padding:13px 20px;border-radius:999px;font-size:14px;font-weight:800}
+.lp-cta2{display:inline-block;background:#fff;border:1px solid #e5e7eb;color:#111827;text-decoration:none;padding:13px 20px;border-radius:999px;font-size:14px;font-weight:700}
+.lp-stats{display:flex;gap:18px;justify-content:center;margin-top:18px}
+.lp-stats div{display:flex;flex-direction:column;align-items:center}
+.lp-stats b{font-size:18px}
+.lp-stats span{font-size:11px;color:#6b7280}
+.lp-chatbot{max-width:1100px;margin:14px auto;padding:18px;background:#fff;border:1px solid #eee;border-radius:18px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.lp-chatbox{flex:1;min-width:280px;max-width:420px;border:1px solid #eee;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.lp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lp-card{background:#fff;border:1px solid #eee;border-radius:14px;padding:14px}
+.lp-card b{font-size:14px}
+.lp-card p{font-size:12px;color:#6b7280;margin:4px 0 0;line-height:1.4}
+.lp-ico{font-size:22px;margin-bottom:6px}
+.lp-passos{max-width:1100px;margin:14px auto;padding:18px;background:#111827;color:#fff;border-radius:18px}
+.lp-passo{background:#1f2937;border-radius:14px;padding:14px;flex:1;min-width:220px}
+.lp-passo span{display:inline-flex;width:28px;height:28px;border-radius:999px;background:#e11d48;align-items:center;justify-content:center;font-size:13px;font-weight:800;margin-bottom:8px}
+.lp-passo b{display:block;font-size:14px}
+.lp-passo p{font-size:12px;color:#d1d5db;margin:4px 0 0;line-height:1.4}
+@media(min-width:768px){.lp-hero h1{font-size:38px}.lp-grid{grid-template-columns:1fr 1fr 1fr}}
+
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:flex-end;justify-content:center}
 .modal-caixa{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px;padding-bottom:26px}
 .campo{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
@@ -33,22 +57,80 @@
   <button class="sacola">🛍️<span class="badge">1</span></button>
 </header>
 
-<!-- PLATAFORMA DE CRIACAO - SO APARECE EM chatshop.com.br SEM ?loja= -->
+<!-- LANDING PAGE - DOMINIO PRINCIPAL - CHAMADA PARA ACAO -->
 <div id="view-plataforma">
-  <section class="hero-chatshop">
-    <h1>ChatShop</h1>
+  <section class="lp-hero">
+    <span class="lp-badge">✦ MODELO INOVADOR • LOJA QUE VENDE SOZINHA</span>
+    <h1>Sua loja virtual<br>que vende <span style="color:#e11d48">sozinha</span><br>com IA automática</h1>
+    <p class="lp-sub">Crie sua loja em minutos. Chatbot com IA atende, tira dúvidas e vende por você, 24h por dia. Sem mensalidade complicada, sem precisar saber programar.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <a href="#criar" class="lp-cta">Criar minha loja grátis →</a>
+      <a href="/?loja=exemplo" class="lp-cta2">Ver loja exemplo</a>
+    </div>
+    <div class="lp-stats"><div><b>+1.000</b><span>lojas criadas</span></div><div><b>24h</b><span>IA vendendo</span></div><div><b>3 min</b><span>para criar</span></div></div>
+  </section>
+
+  <section class="lp-chatbot">
+    <div style="flex:1;min-width:260px">
+      <h2>Chatbot com IA automática<br>dentro da sua loja</h2>
+      <p style="font-size:14px;color:#4b5563;line-height:1.6">O cliente pergunta, a IA responde na hora. Tamanho, cor, preço, frete, prazo. Você não precisa ficar no celular o dia todo.</p>
+      <ul style="list-style:none;padding:0;margin:14px 0;display:flex;flex-direction:column;gap:8px;font-size:13px">
+        <li>✅ Responde dúvidas de tamanho, cor e preço</li>
+        <li>✅ Mostra o produto certo para o cliente</li>
+        <li>✅ Leva para o WhatsApp para fechar a venda</li>
+        <li>✅ Funciona 24h, mesmo quando você está dormindo</li>
+      </ul>
+      <a href="#criar" class="lp-cta" style="display:inline-block">Quero minha loja com IA →</a>
+    </div>
+    <div class="lp-chatbox">
+      <div style="background:#111827;color:#fff;padding:12px 14px;border-radius:14px 14px 0 0;display:flex;gap:8px;align-items:center"><span style="width:32px;height:32px;border-radius:999px;background:#e11d48;display:flex;align-items:center;justify-content:center">🤖</span><div><b style="font-size:13px">Assistente IA da loja</b><div style="font-size:11px;color:#9ca3af">Online agora • responde na hora</div></div></div>
+      <div style="padding:12px;display:flex;flex-direction:column;gap:8px;background:#f9fafb">
+        <div style="background:#fff;border:1px solid #eee;padding:9px 11px;border-radius:14px 14px 14px 4px;font-size:13px;max-width:85%">Oi! Tem esse conjunto no tamanho G?</div>
+        <div style="background:#111827;color:#fff;padding:9px 11px;border-radius:14px 14px 4px 14px;font-size:13px;max-width:85%;align-self:flex-end">Tem sim! No G nas cores Preto e Verde, R$ 119,00. Quer que eu reserve para você?</div>
+        <div style="background:#fff;border:1px solid #eee;padding:9px 11px;border-radius:14px 14px 14px 4px;font-size:13px;max-width:85%">E o frete para minha cidade?</div>
+        <div style="background:#111827;color:#fff;padding:9px 11px;border-radius:14px 14px 4px 14px;font-size:13px;max-width:85%;align-self:flex-end">Consigo calcular agora. Me manda seu CEP que já te falo o prazo e o valor.</div>
+      </div>
+      <div style="padding:10px;display:flex;gap:8px"><input placeholder="Pergunte qualquer coisa..." style="flex:1;padding:10px;border:1px solid #e5e7eb;border-radius:999px;font-size:13px"><button style="background:#e11d48;color:#fff;border:0;width:38px;height:38px;border-radius:999px;cursor:pointer">➤</button></div>
+    </div>
+  </section>
+
+  <section style="max-width:1100px;margin:0 auto;padding:10px 14px 4px">
+    <h2 style="text-align:center;font-size:20px;margin:10px 0 4px">Ferramentas de vendas que já vêm na sua loja</h2>
+    <p style="text-align:center;font-size:13px;color:#6b7280;margin:0 0 14px">Tudo pronto, você só cria e edita dentro da sua própria loja.</p>
+    <div class="lp-grid">
+      <div class="lp-card"><div class="lp-ico">🤖</div><b>Chatbot IA Automático</b><p>Atende, tira dúvidas e vende 24h.</p></div>
+      <div class="lp-card"><div class="lp-ico">🛒</div><b>Order Bump</b><p>Ofereça um produto a mais no checkout e venda mais.</p></div>
+      <div class="lp-card"><div class="lp-ico">🔥</div><b>Promoção</b><p>Crie promoção em 1 clique direto no produto.</p></div>
+      <div class="lp-card"><div class="lp-ico">📝</div><b>Blog da loja</b><p>Poste novidades e apareça no Google.</p></div>
+      <div class="lp-card"><div class="lp-ico">📄</div><b>Páginas e Políticas</b><p>Frete, Privacidade e páginas livres, escritas por você.</p></div>
+      <div class="lp-card"><div class="lp-ico">🔊</div><b>Ouvir + Compartilhar</b><p>Cliente ouve o produto e compartilha a loja.</p></div>
+    </div>
+  </section>
+
+  <section class="lp-passos">
+    <h2 style="text-align:center;font-size:20px;margin:0 0 14px">Como funciona? 3 passos</h2>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+      <div class="lp-passo"><span>1</span><b>Crie sua loja</b><p>Coloque o nome da sua loja, seu nome, WhatsApp e senha.</p></div>
+      <div class="lp-passo"><span>2</span><b>Edite na sua loja</b><p>Adicione produtos, fotos, frete, privacidade e blog, tudo como admin.</p></div>
+      <div class="lp-passo"><span>3</span><b>Venda com IA</b><p>Compartilhe o link. A IA atende e você fecha no WhatsApp.</p></div>
+    </div>
+  </section>
+
+  <section id="criar" class="hero-chatshop" style="scroll-margin-top:80px">
+    <h1>Criar minha loja</h1>
     <p>Crie sua loja com o nome da sua loja. Depois voce edita tudo dentro da sua propria loja.</p>
     <label>Nome da sua loja</label><input id="storeName" placeholder="Ex: Maria Modas">
     <label>Seu nome</label><input id="ownerName" placeholder="Seu nome">
     <label>WhatsApp</label><input id="whatsapp" placeholder="11999999999">
     <label>E-mail</label><input id="email" type="email" placeholder="voce@email.com">
     <label>Senha</label><input id="password" type="password" placeholder="********">
-    <button class="btn-comprar" onclick="criarLoja()">Criar minha loja</button>
+    <button class="btn-comprar" onclick="criarLoja()">Criar minha loja grátis →</button>
     <div id="msg"></div>
     <div id="areaMinhaLoja" style="display:none;margin-top:12px">
       <p style="font-size:12px;color:#065f46;margin:0 0 6px">Loja criada! Agora voce edita dentro dela.</p>
       <a class="btn-minha-loja btn-minha-pequeno" id="btnMinhaLoja2" href="#">🏪 Minha Loja</a>
     </div>
+    <p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:10px">Sem cartão. Você cria, testa e só depois decide.</p>
   </section>
 </div>
 
@@ -63,6 +145,30 @@
   </div>
   <p class="dica">Role para cima para ver os produtos. Dentro de cada produto, arraste a foto para o lado.</p>
   <div class="lista-produtos" id="lista"></div>
+
+  <!-- BOTOES ADMIN - PAGINAS E BLOG - SO PARA ADMIN -->
+  <div id="botoesPaginasAdmin" style="display:none;text-align:center;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px">
+    <button onclick="abrirPagina('frete')" style="background:#111827;color:#fff;border:0;padding:9px 13px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer">Editar Frete</button>
+    <button onclick="abrirPagina('privacidade')" style="background:#111827;color:#fff;border:0;padding:9px 13px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer">Editar Privacidade</button>
+    <button onclick="abrirNovaPagina()" style="background:#059669;color:#fff;border:0;padding:9px 13px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer">+ Nova Pagina</button>
+    <button onclick="abrirNovoBlog()" style="background:#db2777;color:#fff;border:0;padding:9px 13px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer">+ Novo Post do Blog</button>
+  </div>
+
+  <!-- BLOG DA LOJA -->
+  <section style="max-width:1100px;margin:10px auto;padding:0 14px">
+    <h3 style="font-size:16px;margin:14px 0 8px">Blog da loja</h3>
+    <div id="listaBlog" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+
+  <!-- PAGINAS DA LOJA - FRETE, PRIVACIDADE E PAGINAS CRIADAS -->
+  <section style="max-width:1100px;margin:10px auto;padding:0 14px 20px">
+    <h3 style="font-size:16px;margin:14px 0 8px">Informacoes da loja</h3>
+    <div id="listaPaginas" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    <footer style="margin-top:18px;padding:14px 0;border-top:1px solid #eee;text-align:center;font-size:11px;color:#6b7280">
+      <div id="linksRodape" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"></div>
+      <p style="margin:10px 0 0">Loja criada no ChatShop</p>
+    </footer>
+  </section>
 </div>
 
 <!-- MODAL EDITAR - SO PARA ADMIN, CLIENTE NUNCA ABRE -->
@@ -84,6 +190,30 @@
     </div>
     <button class="btn-comprar" onclick="salvarProduto()" style="margin-top:6px">Salvar produto</button>
     <button onclick="fecharModal()" style="width:100%;margin-top:8px;background:#f3f4f6;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer">Cancelar</button>
+  </div>
+</div>
+
+
+<!-- MODAL PAGINA / BLOG - SO PARA ADMIN CRIAR E EDITAR -->
+<div id="modalPagina" class="modal">
+  <div class="modal-caixa">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b id="modalPaginaTitulo" style="font-size:17px">Editar pagina</b><button onclick="fecharModalPagina()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:700">X</button></div>
+    <div class="campo"><label id="labelPaginaTipo">Tipo</label><select id="paginaTipo" style="width:100%;padding:12px;border:1px solid #e5e7eb;border-radius:12px;font-size:14px"><option value="frete">Politica de Frete</option><option value="privacidade">Politica de Privacidade</option><option value="pagina">Pagina livre</option><option value="blog">Post do Blog</option></select></div>
+    <div class="campo"><label>Titulo</label><input id="paginaTitulo" placeholder="Ex: Politica de Frete"></div>
+    <div class="campo"><label>Texto / Conteudo</label><textarea id="paginaTexto" rows="8" placeholder="Escreva aqui a politica, a pagina ou o post do blog..."></textarea></div>
+    <div class="campo"><label>Foto do post (so para Blog)</label><input type="file" id="blogFotoFile" accept="image/*" onchange="previewBlogFoto(this)"><input type="text" id="blogFotoUrl" placeholder="Ou cole o link da foto" onchange="urlBlogFoto()"><img id="prevBlogFoto" style="display:none;width:100%;height:140px;object-fit:cover;border-radius:10px"></div>
+    <button class="btn-comprar" onclick="salvarPagina()" style="margin-top:6px">Salvar</button>
+    <button onclick="fecharModalPagina()" style="width:100%;margin-top:8px;background:#f3f4f6;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL LEITURA - CLIENTE LE A PAGINA / POST -->
+<div id="modalLeitura" class="modal">
+  <div class="modal-caixa">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b id="leituraTitulo" style="font-size:17px">Pagina</b><button onclick="fecharLeitura()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:700">X</button></div>
+    <img id="leituraFoto" style="display:none;width:100%;height:180px;object-fit:cover;border-radius:12px;margin-bottom:10px">
+    <p id="leituraTexto" style="font-size:14px;line-height:1.6;color:#374151;white-space:pre-wrap"></p>
+    <button onclick="fecharLeitura()" style="width:100%;margin-top:12px;background:#111827;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer">Fechar</button>
   </div>
 </div>
 
@@ -245,6 +375,128 @@ async function criarLoja(){
   document.getElementById('areaMinhaLoja').style.display='block'; document.getElementById('btnMinhaLoja2').href='/?loja='+encodeURIComponent(s)+'&admin=1';
   setTimeout(()=>{ location.href='/?loja='+encodeURIComponent(s)+'&admin=1'; }, 600);
 }
+
+// ===== PAGINAS E BLOG - CADA LOJISTA ESCREVE AS SUAS =====
+let paginas = [
+  {id:1, tipo:'frete', titulo:'Politica de Frete', texto:'Escreva aqui como funciona o frete da sua loja: prazo, valor, regioes que voce atende e como o cliente acompanha a entrega.'},
+  {id:2, tipo:'privacidade', titulo:'Politica de Privacidade', texto:'Escreva aqui como voce usa os dados do cliente: nome, WhatsApp e endereco sao usados so para entregar o pedido e falar sobre a compra.'}
+];
+let blogPosts = [
+  {id:1, titulo:'Novidades da loja', texto:'Bem-vindo ao blog da loja! Aqui o lojista conta novidades, lancamentos e dicas.', foto:'hero.jpg'}
+];
+let editandoPaginaId = null;
+let tempBlogFoto = '';
+function renderPaginasEBlog(){
+  if(!isLoja) return;
+  const btns = document.getElementById('botoesPaginasAdmin');
+  if(btns) btns.style.display = isAdminMode ? 'flex' : 'none';
+  const lp = document.getElementById('listaPaginas');
+  if(lp){
+    lp.innerHTML = paginas.map(p=>`<button onclick="verPagina(${p.id})" style="background:#fff;border:1px solid #e5e7eb;padding:9px 13px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer">${p.titulo}</button>`).join('') + (isAdminMode ? `<span style="font-size:11px;color:#6b7280;align-self:center">Toque em Editar Frete / Privacidade ou + Nova Pagina para escrever</span>` : '');
+  }
+  const lr = document.getElementById('linksRodape');
+  if(lr){ lr.innerHTML = paginas.map(p=>`<a href="#" onclick="verPagina(${p.id});return false" style="color:#374151;text-decoration:none;font-weight:600">${p.titulo}</a>`).join(''); }
+  const lb = document.getElementById('listaBlog');
+  if(lb){
+    if(!blogPosts.length){ lb.innerHTML = '<p style="font-size:13px;color:#6b7280">Nenhum post ainda. O lojista pode criar em + Novo Post do Blog.</p>'; }
+    else {
+      lb.innerHTML = blogPosts.map(b=>`
+      <article style="background:#fff;border:1px solid #eee;border-radius:14px;overflow:hidden">
+        ${b.foto ? `<img src="${b.foto}" style="width:100%;height:170px;object-fit:cover">` : ''}
+        <div style="padding:12px">
+          <h4 style="margin:0 0 6px;font-size:15px">${b.titulo}</h4>
+          <p style="margin:0 0 10px;font-size:13px;color:#4b5563;line-height:1.4">${(b.texto||'').substring(0,140)}...</p>
+          <div style="display:flex;gap:8px">
+            <button onclick="verPagina(${b.id}, true)" style="background:#111827;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">Ler post</button>
+            ${isAdminMode ? `<button onclick="abrirEditarBlog(${b.id})" style="background:#f3f4f6;border:0;padding:8px 12px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">Editar</button><button onclick="excluirBlog(${b.id})" style="background:#fee2e2;color:#dc2626;border:0;padding:8px 12px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">Excluir</button>` : ''}
+          </div>
+        </div>
+      </article>`).join('');
+    }
+  }
+}
+function abrirPagina(tipo){
+  if(!isAdminMode) return;
+  const p = paginas.find(x=>x.tipo===tipo);
+  editandoPaginaId = p ? p.id : null;
+  document.getElementById('modalPaginaTitulo').textContent = tipo==='frete' ? 'Editar Politica de Frete' : 'Editar Politica de Privacidade';
+  document.getElementById('paginaTipo').value = tipo;
+  document.getElementById('paginaTitulo').value = p ? p.titulo : (tipo==='frete' ? 'Politica de Frete' : 'Politica de Privacidade');
+  document.getElementById('paginaTexto').value = p ? p.texto : '';
+  tempBlogFoto=''; document.getElementById('prevBlogFoto').style.display='none';
+  document.getElementById('modalPagina').style.display='flex';
+}
+function abrirNovaPagina(){
+  if(!isAdminMode) return;
+  editandoPaginaId = null;
+  document.getElementById('modalPaginaTitulo').textContent = 'Nova Pagina';
+  document.getElementById('paginaTipo').value='pagina';
+  document.getElementById('paginaTitulo').value='';
+  document.getElementById('paginaTexto').value='';
+  tempBlogFoto=''; document.getElementById('prevBlogFoto').style.display='none';
+  document.getElementById('modalPagina').style.display='flex';
+}
+function abrirNovoBlog(){
+  if(!isAdminMode) return;
+  editandoPaginaId = null;
+  document.getElementById('modalPaginaTitulo').textContent = 'Novo Post do Blog';
+  document.getElementById('paginaTipo').value='blog';
+  document.getElementById('paginaTitulo').value='';
+  document.getElementById('paginaTexto').value='';
+  tempBlogFoto=''; document.getElementById('prevBlogFoto').style.display='none';
+  document.getElementById('modalPagina').style.display='flex';
+}
+function abrirEditarBlog(id){
+  if(!isAdminMode) return;
+  const b = blogPosts.find(x=>x.id===id); if(!b) return;
+  editandoPaginaId = id;
+  document.getElementById('modalPaginaTitulo').textContent = 'Editar Post do Blog';
+  document.getElementById('paginaTipo').value='blog';
+  document.getElementById('paginaTitulo').value=b.titulo;
+  document.getElementById('paginaTexto').value=b.texto;
+  tempBlogFoto=b.foto||'';
+  const pv=document.getElementById('prevBlogFoto'); if(tempBlogFoto){ pv.src=tempBlogFoto; pv.style.display='block'; } else { pv.style.display='none'; }
+  document.getElementById('modalPagina').style.display='flex';
+}
+function fecharModalPagina(){ document.getElementById('modalPagina').style.display='none'; }
+function previewBlogFoto(input){ const f=input.files && input.files[0]; if(!f) return; const r=new FileReader(); r.onload=function(e){ tempBlogFoto=e.target.result; const pv=document.getElementById('prevBlogFoto'); pv.src=tempBlogFoto; pv.style.display='block'; }; r.readAsDataURL(f); }
+function urlBlogFoto(){ const v=document.getElementById('blogFotoUrl').value.trim(); tempBlogFoto=v; const pv=document.getElementById('prevBlogFoto'); if(v){ pv.src=v; pv.style.display='block'; } else { pv.style.display='none'; } }
+function salvarPagina(){
+  if(!isAdminMode) return;
+  const tipo=document.getElementById('paginaTipo').value;
+  const titulo=document.getElementById('paginaTitulo').value.trim();
+  const texto=document.getElementById('paginaTexto').value.trim();
+  if(!titulo || !texto) return alert('Coloque o titulo e o texto.');
+  if(tipo==='blog'){
+    if(editandoPaginaId){ const b=blogPosts.find(x=>x.id===editandoPaginaId); b.titulo=titulo; b.texto=texto; b.foto=tempBlogFoto; }
+    else { const nid=blogPosts.length?Math.max(...blogPosts.map(x=>x.id))+1:1; blogPosts.unshift({id:nid, titulo, texto, foto:tempBlogFoto}); }
+  } else {
+    if(editandoPaginaId){ const p=paginas.find(x=>x.id===editandoPaginaId); p.tipo=tipo; p.titulo=titulo; p.texto=texto; }
+    else {
+      const exist=paginas.find(x=>x.tipo===tipo && (tipo==='frete'||tipo==='privacidade'));
+      if(exist){ exist.titulo=titulo; exist.texto=texto; }
+      else { const nid=paginas.length?Math.max(...paginas.map(x=>x.id))+1:1; paginas.push({id:nid, tipo, titulo, texto}); }
+    }
+  }
+  fecharModalPagina(); render(); renderPaginasEBlog();
+  try{ fetch('/api/pagina?loja='+encodeURIComponent(slug),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo, titulo, texto, foto:tempBlogFoto})}); }catch(e){}
+}
+function verPagina(id, isBlog){
+  let item, foto='';
+  if(isBlog){ item=blogPosts.find(x=>x.id===id); foto=item?item.foto:''; }
+  else { item=paginas.find(x=>x.id===id); }
+  if(!item) return;
+  document.getElementById('leituraTitulo').textContent=item.titulo;
+  document.getElementById('leituraTexto').textContent=item.texto||'';
+  const lf=document.getElementById('leituraFoto'); if(foto){ lf.src=foto; lf.style.display='block'; } else { lf.style.display='none'; }
+  document.getElementById('modalLeitura').style.display='flex';
+}
+function fecharLeitura(){ document.getElementById('modalLeitura').style.display='none'; }
+function excluirBlog(id){ if(!isAdminMode) return; if(confirm('Excluir este post?')){ blogPosts=blogPosts.filter(x=>x.id!==id); render(); renderPaginasEBlog(); } }
+// chama renderPaginasEBlog junto com render
+const _renderOriginal = render;
+render = function(){ _renderOriginal(); renderPaginasEBlog(); };
+
 render();
 </script>
 </body>
