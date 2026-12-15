@@ -156,6 +156,8 @@
     <p id="adminPrincipalPlat" style="font-size:12px;color:#111827;font-weight:800;margin:0 0 4px">Administrador principal: nao definido</p>
     <p id="statusMPPlataforma" style="font-size:12px;color:#065f46;font-weight:700;margin:0 0 10px">Plataforma ainda nao conectada.</p>
     <button onclick="abrirMPPlataforma()" style="background:#009ee3;color:#fff;border:0;padding:12px 18px;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer">Integrar ChatShop com Mercado Pago →</button>
+    <div style="margin-top:10px"><button onclick="abrirPainelAdminPrincipal()" style="background:#111827;color:#fff;border:0;padding:12px 18px;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer">🔐 Painel do Admin Principal - Ver tudo</button></div>
+    <p style="font-size:11px;color:#6b7280;margin:6px 0 0">So o admin principal entra aqui. La voce ve lojas, usuarios, bloqueia lojista e da estrelinhas.</p>
   </section>
 </div>
 
@@ -333,6 +335,33 @@
   </div>
 </div>
 
+
+<!-- PAINEL DO ADMIN PRINCIPAL - SO JEANAGUIAR636@GMAIL.COM -->
+<div id="modalAdminPrincipal" class="modal">
+  <div class="modal-caixa" style="max-width:480px;max-height:92vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">🔐 Painel do Admin Principal</b><button onclick="fecharPainelAdminPrincipal()" style="border:0;background:#f3f4f6;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:700">X</button></div>
+    <p style="font-size:12px;color:#4b5563;margin:0 0 10px">Administrador principal: <b>jeanaguiar636@gmail.com</b></p>
+    <!-- LOGIN ADMIN PRINCIPAL -->
+    <div id="loginAdminPrincipal">
+      <p style="font-size:13px;color:#4b5563;line-height:1.5;margin:0 0 10px">Para ter acesso a tudo, faca login como admin principal.</p>
+      <div class="campo"><label>E-mail do admin principal (travado)</label><input id="adminPrincEmail" value="jeanaguiar636@gmail.com" readonly style="background:#f3f4f6"></div>
+      <div class="campo"><label>Senha do admin principal</label><input id="adminPrincSenha" type="password" placeholder="Sua senha de admin"></div>
+      <button onclick="loginAdminPrincipal()" style="width:100%;background:#111827;color:#fff;border:0;padding:13px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Entrar como Admin Principal</button>
+      <p style="text-align:center;margin:8px 0 0"><a onclick="abrirRecuperar('lojista')" style="color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline">Esqueci minha senha / Conta perdida</a></p>
+    </div>
+    <!-- PAINEL - LOJAS / USUARIOS -->
+    <div id="painelAdminPrincipal" style="display:none">
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button id="tabLojasAdmin" onclick="trocarAbaAdminPrinc('lojas')" style="flex:1;background:#111827;color:#fff;border:0;padding:10px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Lojas</button>
+        <button id="tabUsuariosAdmin" onclick="trocarAbaAdminPrinc('usuarios')" style="flex:1;background:#f3f4f6;border:0;padding:10px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Usuarios</button>
+      </div>
+      <div id="listaLojasAdmin"></div>
+      <div id="listaUsuariosAdmin" style="display:none"></div>
+      <button onclick="sairAdminPrincipal()" style="width:100%;margin-top:12px;background:#f3f4f6;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer">Sair do Painel</button>
+    </div>
+  </div>
+</div>
+
 <!-- LOGIN / CRIAR LOJA - PAGINA PRINCIPAL -->
 <div id="modalLoginPlataforma" class="modal">
   <div class="modal-caixa">
@@ -340,11 +369,12 @@
     <p style="font-size:13px;color:#4b5563;line-height:1.5;margin:0 0 12px">Ja tem loja? Faca login para editar sua loja. Ainda nao tem? Crie sua loja gratis.</p>
     <div class="campo"><label>E-mail da loja</label><input id="loginPlatEmail" type="email" placeholder="voce@email.com"></div>
     <div class="campo"><label>Senha da loja</label><input id="loginPlatSenha" type="password" placeholder="********"></div>
+    <p style="text-align:right;margin:-6px 0 10px"><a onclick="abrirRecuperar('lojista')" style="color:#1d4ed8;font-size:13px;font-weight:800;cursor:pointer;text-decoration:underline">Esqueci minha senha?</a></p>
     <div style="display:flex;gap:8px">
       <button onclick="criarLojaDoLogin()" style="flex:1;background:#e11d48;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Criar Loja</button>
       <button onclick="fazerLoginPlataforma()" style="flex:1;background:#059669;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Login</button>
     </div>
-    <p style="text-align:center;margin:10px 0 0"><a onclick="abrirRecuperar('lojista')" style="color:#2563eb;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline">Esqueci minha senha / Conta perdida</a></p>
+    <p style="text-align:center;margin:12px 0 0;background:#eff6ff;border:1px solid #bfdbfe;padding:11px;border-radius:12px"><a onclick="abrirRecuperar('lojista')" style="color:#1d4ed8;font-size:14px;font-weight:800;cursor:pointer;text-decoration:underline">Esqueci minha senha / Conta perdida</a></p>
     <p style="font-size:11px;color:#9ca3af;text-align:center;margin:6px 0 0">Login entra na sua loja pronta. Criar Loja abre o formulario aqui na pagina principal.</p>
   </div>
 </div>
@@ -369,7 +399,7 @@
           <button onclick="criarContaCliente()" style="flex:1;background:#e11d48;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Criar Conta</button>
           <button onclick="fazerLoginCliente()" style="flex:1;background:#059669;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Login</button>
         </div>
-        <p style="text-align:center;margin:8px 0 0"><a onclick="abrirRecuperar('cliente')" style="color:#2563eb;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline">Esqueci minha senha / Conta perdida</a></p>
+        <p style="text-align:center;margin:10px 0 0;background:#eff6ff;border:1px solid #bfdbfe;padding:11px;border-radius:12px"><a onclick="abrirRecuperar('cliente')" style="color:#1d4ed8;font-size:14px;font-weight:800;cursor:pointer;text-decoration:underline">Esqueci minha senha / Conta perdida</a></p>
         <p style="font-size:11px;color:#9ca3af;text-align:center;margin:6px 0 0">Novo aqui? Toque em Criar Conta. Ja tem conta? Toque em Login.</p>
       </div>
       <div id="areaAdmin" style="display:none">
@@ -380,7 +410,7 @@
           <button onclick="criarContaLojista()" style="flex:1;background:#e11d48;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Criar Conta</button>
           <button onclick="fazerLoginLojista()" style="flex:1;background:#059669;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer">Login</button>
         </div>
-        <p style="text-align:center;margin:8px 0 0"><a onclick="abrirRecuperar('lojista')" style="color:#2563eb;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline">Esqueci minha senha / Conta perdida</a></p>
+        <p style="text-align:center;margin:10px 0 0;background:#eff6ff;border:1px solid #bfdbfe;padding:11px;border-radius:12px"><a onclick="abrirRecuperar('lojista')" style="color:#1d4ed8;font-size:14px;font-weight:800;cursor:pointer;text-decoration:underline">Esqueci minha senha / Conta perdida</a></p>
       </div>
     </div>
 
@@ -860,6 +890,138 @@ function recuperarSenha(){
   alert('Senha recuperada! Agora faca Login com a senha nova.');
 }
 
+
+// ===== PAINEL DO ADMIN PRINCIPAL - ACESSO A TUDO =====
+function getAvaliacaoLoja(s){ try{ return parseInt(localStorage.getItem('chatshop_avaliacao_'+s)||'0')||0; }catch(e){ return 0; } }
+function setAvaliacaoLoja(s, estrelas){
+  localStorage.setItem('chatshop_avaliacao_'+s, String(estrelas));
+  carregarPainelAdmin(); atualizarEstrelasLoja(); render();
+  alert('Loja ' + s + ' avaliada com ' + estrelas + ' estrelas!');
+}
+function isLojaBloqueada(s){ try{ return localStorage.getItem('chatshop_bloqueado_'+s)==='1'; }catch(e){ return false; } }
+function bloquearLojaAdmin(s){
+  if(!confirm('Bloquear a loja ' + s + ' ? O lojista nao vai conseguir entrar.')) return;
+  localStorage.setItem('chatshop_bloqueado_'+s, '1'); carregarPainelAdmin(); alert('Loja bloqueada.');
+}
+function desbloquearLojaAdmin(s){
+  localStorage.setItem('chatshop_bloqueado_'+s, '0'); carregarPainelAdmin(); alert('Loja desbloqueada.');
+}
+function estrelasTexto(n){
+  let out=''; for(let i=1;i<=5;i++) out += i<=n ? '★' : '☆'; return out;
+}
+function atualizarEstrelasLoja(){
+  const el = document.getElementById('areaEstrelasLoja'); if(!el) return;
+  if(!isLoja){ el.innerHTML=''; return; }
+  const av = getAvaliacaoLoja(slug);
+  const bloq = isLojaBloqueada(slug);
+  if(bloq){
+    el.innerHTML = '<div style="background:#fee2e2;border:1px solid #fecaca;border-radius:12px;padding:9px;font-size:12px;color:#991b1b;font-weight:700">⛔ Loja bloqueada pelo admin principal</div>';
+    return;
+  }
+  if(av>0) el.innerHTML = '<div style="font-size:16px;color:#f59e0b;letter-spacing:2px">' + estrelasTexto(av) + '</div><div style="font-size:12px;color:#6b7280">Avaliacao da loja: ' + av + ' de 5 estrelas</div>';
+  else el.innerHTML = '<div style="font-size:14px;color:#d1d5db;letter-spacing:2px">☆☆☆☆☆</div><div style="font-size:11px;color:#9ca3af">Sem avaliacao ainda</div>';
+}
+function abrirPainelAdminPrincipal(){
+  // Se ja esta logado como admin principal, abre direto
+  if(localStorage.getItem('chatshop_admin_principal_logado')==='1'){
+    document.getElementById('loginAdminPrincipal').style.display='none';
+    document.getElementById('painelAdminPrincipal').style.display='block';
+    carregarPainelAdmin();
+  } else {
+    document.getElementById('loginAdminPrincipal').style.display='block';
+    document.getElementById('painelAdminPrincipal').style.display='none';
+  }
+  document.getElementById('modalAdminPrincipal').style.display='flex';
+}
+function fecharPainelAdminPrincipal(){ document.getElementById('modalAdminPrincipal').style.display='none'; }
+function loginAdminPrincipal(){
+  const email = document.getElementById('adminPrincEmail').value.trim();
+  const senha = document.getElementById('adminPrincSenha').value;
+  if(email.toLowerCase()!==PLATFORM_ADMIN_EMAIL.toLowerCase()) return alert('So o admin principal jeanaguiar636@gmail.com entra aqui.');
+  if(!senha) return alert('Coloque sua senha de admin principal.');
+  // Verifica senha do dono da loja desse email ou senha salva do admin principal
+  let ok = false;
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k && k.startsWith('chatshop_owner_')){
+      try{ const dono = JSON.parse(localStorage.getItem(k)||'null'); if(dono && dono.email.toLowerCase()===email.toLowerCase() && dono.senha===senha) ok=true; }catch(e){}
+    }
+  }
+  if(!ok){
+    const senhaSalva = localStorage.getItem('chatshop_platform_admin_senha');
+    if(senhaSalva && senhaSalva===senha) ok=true;
+    if(!senhaSalva){
+      // Primeira vez - salva essa senha como senha do admin principal
+      localStorage.setItem('chatshop_platform_admin_senha', senha); ok=true;
+    }
+  }
+  if(!ok) return alert('Senha incorreta. Se esqueceu, toque em Esqueci minha senha.');
+  localStorage.setItem('chatshop_admin_principal_logado','1');
+  document.getElementById('loginAdminPrincipal').style.display='none';
+  document.getElementById('painelAdminPrincipal').style.display='block';
+  carregarPainelAdmin();
+}
+function sairAdminPrincipal(){
+  localStorage.removeItem('chatshop_admin_principal_logado');
+  document.getElementById('loginAdminPrincipal').style.display='block';
+  document.getElementById('painelAdminPrincipal').style.display='none';
+}
+function trocarAbaAdminPrinc(aba){
+  document.getElementById('listaLojasAdmin').style.display = aba==='lojas' ? 'block' : 'none';
+  document.getElementById('listaUsuariosAdmin').style.display = aba==='usuarios' ? 'block' : 'none';
+  document.getElementById('tabLojasAdmin').style.background = aba==='lojas' ? '#111827' : '#f3f4f6';
+  document.getElementById('tabLojasAdmin').style.color = aba==='lojas' ? '#fff' : '#111827';
+  document.getElementById('tabUsuariosAdmin').style.background = aba==='usuarios' ? '#111827' : '#f3f4f6';
+  document.getElementById('tabUsuariosAdmin').style.color = aba==='usuarios' ? '#fff' : '#111827';
+}
+function carregarPainelAdmin(){
+  // Lojas
+  let lojasHtml = '';
+  let achouLoja = false;
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k && k.startsWith('chatshop_owner_')){
+      const slugLoja = k.replace('chatshop_owner_','');
+      let dono=null; try{ dono = JSON.parse(localStorage.getItem(k)||'null'); }catch(e){}
+      if(!dono) continue;
+      achouLoja = true;
+      const av = getAvaliacaoLoja(slugLoja);
+      const bloq = isLojaBloqueada(slugLoja);
+      lojasHtml += '<div style="border:1px solid #e5e7eb;border-radius:12px;padding:10px;margin-bottom:10px">'
+        + '<b style="font-size:13px">' + slugLoja + '</b> ' + (bloq ? '<span style="background:#fee2e2;color:#991b1b;font-size:11px;padding:2px 7px;border-radius:999px;font-weight:800">BLOQUEADA</span>' : '<span style="background:#dcfce7;color:#166534;font-size:11px;padding:2px 7px;border-radius:999px;font-weight:800">ATIVA</span>')
+        + '<div style="font-size:12px;color:#4b5563">Lojista: ' + (dono.nome||'') + ' - ' + dono.email + ' - ' + (dono.whatsapp||'') + '</div>'
+        + '<div style="font-size:16px;color:#f59e0b;margin:4px 0">' + estrelasTexto(av) + ' <span style="font-size:12px;color:#6b7280">' + av + '/5</span></div>'
+        + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'
+        + '<select onchange="setAvaliacaoLoja(\'' + slugLoja + '\', parseInt(this.value))" style="padding:7px;border:1px solid #e5e7eb;border-radius:999px;font-size:12px"><option value="0">Dar estrelas</option><option value="1">1 estrela</option><option value="2">2 estrelas</option><option value="3">3 estrelas</option><option value="4">4 estrelas</option><option value="5">5 estrelas</option></select>'
+        + (bloq ? '<button onclick="desbloquearLojaAdmin(\'' + slugLoja + '\')" style="background:#059669;color:#fff;border:0;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Desbloquear</button>' : '<button onclick="bloquearLojaAdmin(\'' + slugLoja + '\')" style="background:#dc2626;color:#fff;border:0;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer">Bloquear lojista</button>')
+        + '<button onclick="location.href=\'/?loja=' + encodeURIComponent(slugLoja) + '&admin=1\'" style="background:#f3f4f6;border:0;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer">Abrir loja</button>'
+        + '</div></div>';
+    }
+  }
+  if(!achouLoja) lojasHtml = '<p style="font-size:13px;color:#6b7280">Nenhuma loja criada ainda nesse celular. Crie uma loja para aparecer aqui.</p>';
+  const elL = document.getElementById('listaLojasAdmin'); if(elL) elL.innerHTML = lojasHtml;
+  // Usuarios
+  let usuHtml = '';
+  let achouUsu = false;
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k && k.startsWith('chatshop_clientes_')){
+      const slugU = k.replace('chatshop_clientes_','');
+      let arr=[]; try{ arr = JSON.parse(localStorage.getItem(k)||'[]'); }catch(e){}
+      arr.forEach(c=>{
+        achouUsu=true;
+        usuHtml += '<div style="border:1px solid #e5e7eb;border-radius:12px;padding:9px;margin-bottom:8px"><b style="font-size:13px">' + c.nome + '</b><div style="font-size:12px;color:#4b5563">' + c.email + ' - Cliente da loja ' + slugU + '</div></div>';
+      });
+    }
+    if(k && k.startsWith('chatshop_owner_')){
+      let dono=null; try{ dono = JSON.parse(localStorage.getItem(k)||'null'); }catch(e){}
+      if(dono){ achouUsu=true; usuHtml += '<div style="border:1px solid #e5e7eb;border-radius:12px;padding:9px;margin-bottom:8px;background:#eff6ff"><b style="font-size:13px">' + (dono.nome||'') + '</b><div style="font-size:12px;color:#1e40af">' + dono.email + ' - Lojista da loja ' + k.replace('chatshop_owner_','') + '</div></div>'; }
+    }
+  }
+  if(!achouUsu) usuHtml = '<p style="font-size:13px;color:#6b7280">Nenhum usuario ainda.</p>';
+  const elU = document.getElementById('listaUsuariosAdmin'); if(elU) elU.innerHTML = usuHtml;
+}
+
 // ===== MERCADO PAGO DA PLATAFORMA CHATSHOP - SO ADMIN DA PLATAFORMA =====
 function getMPPlataforma(){ try{ return JSON.parse(localStorage.getItem('chatshop_platform_mp')||'null'); }catch(e){ return null; } }
 function atualizarStatusMPPlataforma(){
@@ -1149,7 +1311,7 @@ function renderMenuLateral(){
 }
 // Atualiza o menu junto com o render
 const _renderMenuOriginal = render;
-render = function(){ try{atualizarBadgeCarrinho();}catch(e){} try{atualizarStatusMPPlataforma();}catch(e){} _renderMenuOriginal(); try{ renderMenuLateral(); }catch(e){} };
+render = function(){ try{atualizarBadgeCarrinho();}catch(e){} try{atualizarStatusMPPlataforma();}catch(e){} try{atualizarEstrelasLoja();}catch(e){} _renderMenuOriginal(); try{ renderMenuLateral(); }catch(e){} };
 
 // ===== CHATBOT POR PRODUTO - CADA PRODUTO RESPONDE COM OS DADOS DELE =====
 let chatProdutoId = null;
@@ -1340,6 +1502,7 @@ function fazerLoginLojista(){
   let dono = null;
   try{ dono = JSON.parse(localStorage.getItem('chatshop_owner_'+slug)||'null'); }catch(e){}
   if(!dono) return alert('Nao tem conta de lojista ainda. Toque em Criar Conta.');
+  if(isLojaBloqueada(slug)) return alert('Loja bloqueada pelo admin principal.');
   if(dono.email.toLowerCase()!==email.toLowerCase() || dono.senha!==senha) return alert('E-mail ou senha do lojista incorretos.');
   localStorage.setItem('chatshop_admin','1');
   localStorage.setItem('chatshop_minha_loja', slug);
