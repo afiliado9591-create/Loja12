@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Redirecionando...</title><script>
+(function(){
+  var p = location.pathname.replace(/^\/+|\/+$/g,'');
+  var slug = p.split('/')[0];
+  if(slug && slug!=='index.html' && slug!=='admin.html' && slug.indexOf('.')===-1){
+    location.replace('/?loja=' + encodeURIComponent(slug));
+  } else {
+    location.replace('/');
+  }
+})();
+</script></head><body><p>Carregando loja...</p></body></html>
