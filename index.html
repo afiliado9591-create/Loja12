@@ -164,6 +164,14 @@
 
 <!-- LOJA PRONTA - SO PRODUTOS PARA O CLIENTE -->
 <div id="view-loja">
+  <!-- CAPA DA LOJA - aparece para todo mundo, cliente ve tambem -->
+  <div id="capaLojaArea" style="display:none;position:relative;width:100%;height:180px;overflow:hidden;background:#f3f4f6">
+    <img id="capaLojaImg" src="" style="width:100%;height:100%;object-fit:cover;display:block">
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,0.65) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:14px">
+      <b id="capaNomeLoja" style="color:#fff;font-size:20px;line-height:1.1"></b>
+      <span id="capaDescLoja" style="color:#e5e7eb;font-size:12px;margin-top:3px"></span>
+    </div>
+  </div>
   <div class="toogle-admin" id="toggleAdminBar" style="display:none">
     <button onclick="toggleAdmin(true)">Ver como Admin</button>
     <button onclick="toggleAdmin(false)">Ver como Cliente</button>
@@ -303,6 +311,10 @@
     </div>
     <div id="chatMensagens" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f9fafb"></div>
     <div id="chatBotoesRapidos" style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#fff;border-top:1px solid #eee"></div>
+    <div id="barraComprarChat" style="display:none;background:#fff;border-top:1px solid #eee;padding:10px 12px">
+      <button id="btnComprarChat" onclick="comprarNoChat(chatProdutoId)" style="width:100%;background:#059669;color:#fff;border:0;padding:13px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer">🛒 Comprar agora →</button>
+      <p style="font-size:11px;color:#6b7280;text-align:center;margin:6px 0 0">Toca em Comprar que vai direto para o checkout com esse produto.</p>
+    </div>
     <div style="display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #eee">
       <input id="chatInput" placeholder="Pergunte: tamanho, cor, preco, frete..." style="flex:1;padding:11px 12px;border:1px solid #e5e7eb;border-radius:999px;font-size:13px" onkeydown="if(event.key==='Enter') enviarChatProduto()">
       <button onclick="enviarChatProduto()" style="background:#e11d48;color:#fff;border:0;width:42px;height:42px;border-radius:999px;cursor:pointer;font-size:16px">➤</button>
@@ -475,7 +487,7 @@
         <button onclick="fecharMinhaConta();abrirPagina('frete')" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">🚚 Editar Politica de Frete</button>
         <button onclick="fecharMinhaConta();abrirPagina('privacidade')" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">🔒 Editar Politica de Privacidade</button>
         <button onclick="fecharMinhaConta();verMeusProdutos()" style="background:#fff;border:1px solid #e5e7eb;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">🛍️ Editar / Excluir Produtos - role a loja e toque em Editar</button>
-        <button onclick="fecharMinhaConta();abrirEditarLoja()" style="background:#fdf2f8;border:1px solid #fbcfe8;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">🖼️ Colocar Logo da loja</button>
+        <button onclick="fecharMinhaConta();abrirEditarLoja()" style="background:#fdf2f8;border:1px solid #fbcfe8;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">🖼️ Colocar Logo e Capa da loja</button>
         <button onclick="fecharMinhaConta();abrirBaixarApp()" style="background:#111827;color:#fff;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left">📱 Baixar App da minha loja</button>
       </div>
       <button onclick="sairConta()" style="width:100%;margin-top:12px;background:#fee2e2;color:#dc2626;border:0;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer">Sair da conta</button>
@@ -522,6 +534,14 @@
       <p style="font-size:11px;color:#6b7280;margin:6px 0 0">Escolha a logo da sua loja. Ela aparece no topo da loja.</p>
       <button type="button" onclick="removerLogoLoja()" style="margin-top:6px;background:#fee2e2;color:#dc2626;border:0;padding:7px 12px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">Remover logo</button>
     </div>
+    <div class="campo"><label>Capa da loja</label>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <img id="previewCapaLoja" src="" style="display:none;width:100%;height:90px;object-fit:cover;border-radius:12px;border:1px solid #e5e7eb">
+        <input type="file" id="inputCapaLoja" accept="image/*" onchange="trocarCapaLoja(this)" style="flex:1">
+      </div>
+      <p style="font-size:11px;color:#6b7280;margin:6px 0 0">Escolha a foto da capa da loja. Ela aparece grande no topo da loja, para todo mundo ver.</p>
+      <button type="button" onclick="removerCapaLoja()" style="margin-top:6px;background:#fee2e2;color:#dc2626;border:0;padding:7px 12px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">Remover capa</button>
+    </div>
     <div class="campo"><label>Como voce quer receber o pagamento?</label>
       <div style="display:flex;gap:8px">
         <label style="flex:1;display:flex;align-items:center;gap:6px;background:#f3f4f6;padding:11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer"><input type="radio" name="pagamentoLoja" value="whatsapp" onchange="trocarFormaPagamento(this.value)" checked> WhatsApp</label>
@@ -566,6 +586,64 @@ let produtos = [
   {id:2, nome:'Vestido Longo com forro', descricao:'Vestido longo com forro, leve e elegante.', preco:'99,90', tamanhos:['P','M','G','GG'], cores:['Preto','Rosa','Bege'], imgs:['home.png','hero.jpg'], tamanhoSel:'P', corSel:'Preto'},
   {id:3, nome:'Blusa Básica', descricao:'Blusa basica de algodao, combina com tudo.', preco:'49,90', tamanhos:['P','M','G'], cores:['Branca','Preta','Rosa'], imgs:['hero.jpg','home.png'], tamanhoSel:'M', corSel:'Branca'}
 ];
+// ===== PRODUTOS SALVOS NA NUVEM (D1) + BACKUP LOCAL =====
+// Antes: o produto ficava so na memoria e o fetch ia para /api/produto que o Worker nao tinha.
+// Por isso sumia no anonimo (outro navegador, sem localStorage) e sumia ao recarregar (voltava os 3 de exemplo).
+// Agora: salva na nuvem via Worker + salva copia local. Ao abrir, busca da nuvem primeiro.
+function salvarProdutosLocal(){
+  try{
+    localStorage.setItem('chatshop_produtos_'+slug, JSON.stringify(produtos));
+    localStorage.setItem('chatshop_tem_produtos_'+slug, '1');
+  }catch(e){}
+}
+function carregarProdutosLocal(){
+  try{
+    const raw = localStorage.getItem('chatshop_produtos_'+slug);
+    if(raw){
+      const arr = JSON.parse(raw);
+      if(Array.isArray(arr) && arr.length) produtos = arr;
+    }
+  }catch(e){}
+}
+carregarProdutosLocal();
+async function carregarProdutosDaNuvem(){
+  if(!isLoja) return;
+  try{
+    const r = await fetch('/api/produtos?loja='+encodeURIComponent(slug));
+    if(!r.ok) return;
+    const d = await r.json();
+    if(d && Array.isArray(d.products) && d.products.length){
+      produtos = d.products.map(p=>({
+        id: p.id, nome: p.nome || p.name, descricao: p.descricao || p.description || '',
+        preco: String(p.preco ?? p.price ?? ''), tamanhos: p.tamanhos || [], cores: p.cores || [],
+        imgs: p.imgs || (p.image ? [p.image] : []), tamanhoSel: (p.tamanhos&&p.tamanhos[0])||'P', corSel: (p.cores&&p.cores[0])||'Preto'
+      }));
+      salvarProdutosLocal();
+      render();
+    } else if(d && Array.isArray(d.products) && d.products.length===0){
+      // Nuvem vazia mas local tem: mantem local. Nuvem vazia e local vazio: mantem os 3 de exemplo so na primeira vez.
+      // Se ja salvou produto alguma vez, nao volta os de exemplo.
+      try{
+        if(localStorage.getItem('chatshop_tem_produtos_'+slug)==='1' && produtos.length){
+          // ja tem local, nao faz nada
+        }
+      }catch(e){}
+    }
+  }catch(e){}
+}
+async function carregarLojaDaNuvem(){
+  if(!isLoja) return;
+  try{
+    const r = await fetch('/api/loja?loja='+encodeURIComponent(slug));
+    if(!r.ok) return;
+    const d = await r.json();
+    if(d && d.loja){
+      lojaConfig = {...lojaConfig, ...d.loja};
+      try{ localStorage.setItem('chatshop_loja_'+slug, JSON.stringify(lojaConfig)); }catch(e){}
+      render();
+    }
+  }catch(e){}
+}
 function render(){
   const viewPlat = document.getElementById('view-plataforma');
   const viewLoja = document.getElementById('view-loja');
@@ -677,7 +755,7 @@ function urlImagem(idx){
   const v = document.getElementById('urlFoto'+idx).value.trim();
   tempImgs[idx]=v; const pv=document.getElementById('prev'+idx); const pl=document.getElementById('plus'+idx); if(v){ pv.src=v; pv.style.display='block'; pl.style.display='none'; } else { pv.style.display='none'; pl.style.display='block'; }
 }
-function salvarProduto(){
+async function salvarProduto(){
   if(!isAdminMode) return;
   const nome = document.getElementById('prodTitulo').value.trim();
   const descricao = document.getElementById('prodDescricao').value.trim();
@@ -687,18 +765,26 @@ function salvarProduto(){
   const cores = document.getElementById('prodCores').value.split(',').map(s=>s.trim()).filter(Boolean);
   const imgs = tempImgs.filter(Boolean);
   if(imgs.length===0) return alert('Coloque pelo menos a Foto 1.');
+  let idParaSalvar = editandoId;
   if(editandoId){
     const p=produtos.find(x=>x.id===editandoId); p.nome=nome; p.descricao=descricao; p.preco=preco; p.tamanhos=tamanhos.length?tamanhos:p.tamanhos; p.cores=cores; p.imgs=imgs;
   } else {
-    const novoId = produtos.length ? Math.max(...produtos.map(x=>x.id))+1 : 1;
-    produtos.unshift({id:novoId, nome, descricao, preco, tamanhos: tamanhos.length?tamanhos:['P','M','G'], cores, imgs, tamanhoSel: tamanhos[0]||'P', corSel: cores[0]||'Preto'});
+    // Se ainda esta com os 3 de exemplo e e o primeiro produto real, tira os de exemplo para nao misturar
+    try{ if(localStorage.getItem('chatshop_tem_produtos_'+slug)!=='1'){ produtos = []; } }catch(e){}
+    idParaSalvar = 'p_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+    produtos.unshift({id:idParaSalvar, nome, descricao, preco, tamanhos: tamanhos.length?tamanhos:['P','M','G'], cores, imgs, tamanhoSel: tamanhos[0]||'P', corSel: cores[0]||'Preto'});
   }
-  fecharModal(); render();
-  try{ fetch('/api/produto?loja='+encodeURIComponent(slug),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:editandoId, nome, descricao, preco, tamanhos, cores, imgs})}); }catch(e){}
+  fecharModal(); render(); salvarProdutosLocal();
+  // SALVA NA NUVEM - espera a resposta. Se falhar, avisa que o worker.js ainda nao foi atualizado.
+  try{
+    const r = await fetch('/api/produto?loja='+encodeURIComponent(slug),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:idParaSalvar, nome, descricao, preco, tamanhos, cores, imgs})});
+    if(!r.ok){ alert('Produto salvo neste celular, mas NAO salvou na nuvem. Atualize o worker.js no Cloudflare (arquivo worker.js novo) e salve o produto de novo.'); return; }
+    alert('Produto salvo! Agora vai aparecer no anonimo e depois de recarregar.');
+  }catch(e){ alert('Produto salvo neste celular, mas sem conexao com a nuvem. Verifique o worker.js no Cloudflare.'); }
 }
 function editarBump(id){ if(!isAdminMode) return; alert('Editar Order Bump do produto ' + id); }
 function editarPromo(id){ if(!isAdminMode) return; alert('Editar Promocao do produto ' + id); }
-function excluirProduto(id){ if(!isAdminMode) return; if(confirm('Excluir?')){ produtos=produtos.filter(p=>p.id!==id); render(); } }
+async function excluirProduto(id){ if(!isAdminMode) return; if(confirm('Excluir?')){ produtos=produtos.filter(p=>p.id!==id); render(); salvarProdutosLocal(); try{ await fetch('/api/produto?loja='+encodeURIComponent(slug)+'&id='+encodeURIComponent(id),{method:'DELETE'}); }catch(e){} } }
 async function criarLoja(){
   const msg=document.getElementById('msg'); msg.textContent='Criando...';
   const body={storeName:document.getElementById('storeName').value, ownerName:document.getElementById('ownerName').value, whatsapp:document.getElementById('whatsapp').value, email:document.getElementById('email').value, password:document.getElementById('password').value};
@@ -1098,6 +1184,33 @@ function carregarPainelAdmin(){
 }
 
 
+
+// ===== CAPA DA LOJA =====
+let tempCapaLoja = '';
+function trocarCapaLoja(input){
+  const f = input.files && input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = function(e){ tempCapaLoja = e.target.result; const pv = document.getElementById('previewCapaLoja'); if(pv){ pv.src = tempCapaLoja; pv.style.display='block'; } };
+  r.readAsDataURL(f);
+}
+function removerCapaLoja(){
+  tempCapaLoja = 'REMOVER';
+  const pv = document.getElementById('previewCapaLoja'); if(pv){ pv.src=''; pv.style.display='none'; }
+  document.getElementById('inputCapaLoja').value='';
+}
+function atualizarCapaLoja(){
+  const capa = lojaConfig.capa || '';
+  const area = document.getElementById('capaLojaArea'); const img = document.getElementById('capaLojaImg');
+  if(!area || !img) return;
+  if(capa && isLoja){
+    area.style.display='block'; img.src = capa;
+    document.getElementById('capaNomeLoja').textContent = lojaConfig.nome || slug;
+    document.getElementById('capaDescLoja').textContent = lojaConfig.descricao || '';
+  } else {
+    area.style.display='none';
+  }
+}
+
 // ===== LOGO DA LOJA + BAIXAR APP =====
 let tempLogoLoja = '';
 let deferredPrompt = null;
@@ -1120,6 +1233,7 @@ function atualizarLogoTopo(){
     if(logo){ img.src = logo; img.style.display='block'; emoji.style.display='none'; }
     else { img.style.display='none'; emoji.style.display='inline'; }
   }
+  try{ atualizarCapaLoja(); }catch(e){}
   const menuLogo = document.getElementById('menuNomeLoja'); // mantem nome
   // Botao baixar app so aparece depois de logado
   const btnBaixar = document.getElementById('btnBaixarAppTop');
@@ -1380,8 +1494,9 @@ function addCardProdutoChat(p){
       <b style="font-size:13px;display:block;cursor:pointer" onclick="adicionarAoCarrinho(${p.id})">${p.nome} - tocar para colocar no carrinho</b>
       <span style="font-size:12px;color:#4b5563">Tamanhos: ${(p.tamanhos||[]).join(', ')} • Cores: ${(p.cores||[]).join(', ')}</span><br>
       <b style="font-size:14px;color:#e11d48">R$ ${p.preco}</b>
-      <div style="margin-top:8px">
-        <button onclick="adicionarAoCarrinho(${p.id})" style="width:100%;background:#e11d48;color:#fff;border:0;padding:11px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer">🛒 Colocar no Carrinho</button>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
+        <button onclick="comprarNoChat(${p.id})" style="width:100%;background:#059669;color:#fff;border:0;padding:12px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer">🛒 Comprar agora →</button>
+        <button onclick="adicionarAoCarrinho(${p.id})" style="width:100%;background:#fff;color:#111827;border:1px solid #e5e7eb;padding:10px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer">+ Colocar no Carrinho</button>
       </div>
       <button onclick="fecharChatProduto();verProdutoCheckout(${p.id})" style="width:100%;margin-top:6px;background:#f3f4f6;border:0;padding:9px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer">Ver produto na loja</button>
     </div>`;
@@ -1571,11 +1686,27 @@ function abrirChatProduto(id){
   addMsgChat('Oi! Sou o assistente de <b>'+p.nome+'</b>. Pergunte sobre tamanho, cor, preço ou frete desse produto. Posso ajudar?', 'bot');
   const rap = document.getElementById('chatBotoesRapidos');
   rap.innerHTML = ['Tem no tamanho G?','Quais cores tem?','Qual o preço?','Como é o frete?','Quero comprar'].map(q=>`<button onclick="perguntaRapidaChat('${q}')" style="background:#f3f4f6;border:0;padding:7px 10px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">${q}</button>`).join('');
+  // BARRA FIXA COMPRAR - sempre visivel dentro do chat
+  const barra = document.getElementById('barraComprarChat'); if(barra) barra.style.display='block';
+  const btnC = document.getElementById('btnComprarChat'); if(btnC) btnC.textContent = '🛒 Comprar ' + p.nome + ' - R$ ' + p.preco + ' →';
   document.getElementById('modalChatProduto').style.display='flex';
+  // CARTAO DO PRODUTO COM BOTAO COMPRAR ja aparece na hora, nao precisa perguntar
+  setTimeout(()=>{ try{ addCardProdutoChat(p); }catch(e){} }, 300);
   setTimeout(()=>document.getElementById('chatInput').focus(), 100);
   falarChat('Oi! Sou o assistente de ' + p.nome + '. Pergunte sobre tamanho, cor, preço ou frete.');
 }
-function fecharChatProduto(){ document.getElementById('modalChatProduto').style.display='none'; }
+function fecharChatProduto(){ document.getElementById('modalChatProduto').style.display='none'; const b=document.getElementById('barraComprarChat'); if(b) b.style.display='none'; }
+function comprarNoChat(id){
+  const p = produtos.find(x=>x.id===id); if(!p) return;
+  // Coloca no carrinho e vai direto para o carrinho + checkout junto
+  const tamanho = p.tamanhoSel || (p.tamanhos&&p.tamanhos[0]) || '';
+  const cor = p.corSel || (p.cores&&p.cores[0]) || '';
+  const existe = carrinho.find(i=>i.id===id && i.tamanho===tamanho && i.cor===cor);
+  if(!existe) carrinho.push({id: p.id, nome: p.nome, preco: p.preco, img: p.imgs[0]||'hero.jpg', tamanho, cor, qtd:1});
+  salvarCarrinho();
+  fecharChatProduto();
+  abrirCarrinho();
+}
 function addMsgChat(html, quem){
   const box = document.getElementById('chatMensagens');
   const d = document.createElement('div');
@@ -1868,6 +1999,9 @@ function abrirEditarLoja(){
   tempLogoLoja = lojaConfig.logo || '';
   const pv = document.getElementById('previewLogoLoja'); if(pv){ if(tempLogoLoja){ pv.src = tempLogoLoja; pv.style.display='block'; } else { pv.style.display='none'; } }
   document.getElementById('inputLogoLoja').value='';
+  tempCapaLoja = lojaConfig.capa || '';
+  const pvC = document.getElementById('previewCapaLoja'); if(pvC){ if(tempCapaLoja){ pvC.src = tempCapaLoja; pvC.style.display='block'; } else { pvC.style.display='none'; } }
+  document.getElementById('inputCapaLoja').value='';
   document.getElementById('statusMP').textContent = (lojaConfig.mpToken ? 'Mercado Pago conectado.' : '');
   document.getElementById('modalLoja').style.display='flex';
 }
@@ -1883,7 +2017,11 @@ function salvarLoja(){
   lojaConfig.mpPix = document.getElementById('lojaMpPix').value.trim();
   if(tempLogoLoja==='REMOVER') lojaConfig.logo = '';
   else if(tempLogoLoja) lojaConfig.logo = tempLogoLoja;
+  if(tempCapaLoja==='REMOVER') lojaConfig.capa = '';
+  else if(tempCapaLoja) lojaConfig.capa = tempCapaLoja;
   localStorage.setItem('chatshop_loja_'+slug, JSON.stringify(lojaConfig));
+  // Salva logo/capa/config na nuvem para aparecer no anonimo tambem
+  try{ fetch('/api/loja?loja='+encodeURIComponent(slug),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(lojaConfig)}); }catch(e){}
   document.getElementById('storeNameTop').textContent = lojaConfig.nome;
   document.getElementById('storeSub').textContent = lojaConfig.descricao || 'Moda Feminina';
   fecharModalLoja(); render();
@@ -1895,6 +2033,7 @@ render = function(){ atualizarAdminPorConta(); _renderContaOriginal(); };
 if(params.get('ref')){ try{ localStorage.setItem('chatshop_ref_'+slug, params.get('ref')); }catch(e){} }
 
 render();
+if(isLoja){ carregarProdutosDaNuvem(); carregarLojaDaNuvem(); }
 </script>
 </body>
 </html>
